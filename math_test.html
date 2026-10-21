@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Контрольна з математики</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{--bg:#eef2f6;--ink:#1b2733;--ac:#0f766e;--ok:#d6f2e4;--bad:#fbd9d9;--ln:#c5d0db}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:900px;margin:0 auto;padding:12px}
+section,#start,#rp{background:#fff;border:1px solid var(--ln);border-radius:8px;padding:16px;margin:14px 0}
+h2{font:600 1.3rem Georgia,serif;margin:0 0 8px}h2 i{float:right;font:500 .9rem system-ui;color:var(--ac)}
+#bar{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px}
+#tm{font:600 1.2rem ui-monospace,monospace}#pg{font:.9rem ui-monospace,monospace;opacity:.8}
+button,input,select{font:inherit}button{cursor:pointer}
+.b{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:7px 14px}
+input[type=text]{border:1px solid var(--ln);border-radius:6px;padding:5px 8px;max-width:100%}
+.q{border-top:1px solid var(--ln);padding:14px 0 6px}.q:first-of-type{border-top:0}
+.qh{display:flex;justify-content:space-between;font-size:.85rem;color:#567}.qh i{font-style:normal;color:var(--ac)}
+.qp{margin:6px 0 10px}.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0;margin:.6em 0}
+.opt{display:block;margin:4px 0;padding:6px 10px;border:1px solid var(--ln);border-radius:6px;cursor:pointer}
+.ok{background:var(--ok)!important}.bad{background:var(--bad)!important}.part{background:#fff3b0!important}
+.fb{margin-top:8px;font-size:.95rem}.hint{color:#567;font-size:.9rem}
+.done input,.done .opt{pointer-events:none}
+.big{font:700 3.4rem Georgia,serif;line-height:1.1}.big2{font:600 1.5rem Georgia,serif;margin:6px 0 12px}
+.mc{font:12px/1.4 ui-monospace,Consolas,monospace;color:#567;margin:12px 0 0;white-space:nowrap}
+@media print{#bar,section,#start,#app,.np{display:none!important}body{background:#fff}#rp{border:0}}
+#cap{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:center;justify-content:center}
+.rc{background:#fff;border:1px solid #d3d3d3;border-radius:3px;box-shadow:0 0 6px rgba(0,0,0,.35);width:min(400px,96vw);font-family:Roboto,Arial,sans-serif;color:#222}
+.rc .box{display:flex;align-items:center;gap:14px;padding:18px;background:#f9f9f9}
+.chk{width:28px;height:28px;border:2px solid #c1c1c1;border-radius:2px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.hd2{background:#4a90e2;color:#fff;padding:16px 20px}.hd2 small{display:block;font-size:.85rem}.hd2 b{display:block;font-size:1.6rem;line-height:1.2}
+.tl{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px}
+.tile{aspect-ratio:1;background:#eef1f5;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1rem;cursor:pointer;position:relative;padding:4px;user-select:none;transition:transform .12s}
+.tile.on{transform:scale(.84)}.tile.on::after{content:'✓';position:absolute;left:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:#4a90e2;color:#fff;font-size:14px;line-height:22px}
+.rc .ft{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid #ddd}
+.vb{background:#4a90e2;color:#fff;border:0;border-radius:3px;padding:10px 22px;font-weight:700;letter-spacing:.5px}
+#gl3 canvas{display:block;width:100%!important;height:auto!important;touch-action:manipulation}
+.sp{width:22px;height:22px;border:3px solid #ccc;border-top-color:#4a90e2;border-radius:50%;animation:rot 1s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+</style></head><body>
+<div id="bar" hidden><b>Контрольна</b><span id="pg">0/20</span><span id="tm">00:00</span><button class="b" id="fin">Завершити</button></div>
+<main>
+<div id="start"><h2>Контрольна з математики: комплексні числа та лінійна алгебра</h2>
+<p>20 завдань по 1 балу (10 — комплексні числа, 10 — лінійна алгебра). Таймер лише відліковує час. Варіант визначається прізвищем та ім’ям, тому оновлення сторінки його не змінює; відповіді зберігаються автоматично. Після завершення і отримання результату натисніть кнопку «Роздрукувати PDF»; у Classroom прикріплюйте ТІЛЬКИ цей збережений PDF-файл з результатом.</p>
+<input type="text" id="nm" placeholder="Прізвище та ім’я" size="30"> <button class="b" id="go">Почати</button></div>
+<div id="rp" hidden></div>
+<div id="app" hidden></div>
+</main>
+<script>
+/*PURE-BEGIN*/
+const KEY='math-cx-la-v1',PFX='MA1';
+const seedFrom=s=>{let h=2166136261;for(const c of s.trim().toLowerCase()){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
+ h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return h>>>0};
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const rd=x=>Math.round(x*10)/10;
+const fmtPts=p=>Number.isInteger(p)?String(p):p.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+/* контрольний код протоколу (FNV-1a + «сіль»); той самий SALT, що й у discrete_test.html (для userscript Classroom) */
+const SALT='dm-2c991a600e',sig=t=>{let h=2166136261;for(const c of t+SALT){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16).padStart(8,'0')};
+
+/* ===== Частина 1: комплексні числа (генератори з complex-numbers-quiz.html) ===== */
+const CX=(()=>{
+// ===== ГЕНЕРАТОРИ ЗАДАЧ (рандомізація в розумних межах; цілі відповіді лишаються цілими) =====
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+function pick(arr){ return arr[rnd(0, arr.length - 1)]; }
+function reduceAngle(t){ let r = t; while (r <= -180) r += 360; while (r > 180) r -= 360; return r; }
+function signNum(v){ return v < 0 ? '−' + Math.abs(v) : String(v); }
+function fmtComplexInt(a, b){ return `${signNum(a)} ${b < 0 ? '−' : '+'} ${Math.abs(b)}i`; }
+function surdTerm(k, surd){ if (!surd) return String(k); return k === 1 ? '√3' : `${k}√3`; }
+function surd2Term(k){ return k === 1 ? '√2' : `${k}√2`; }
+const SUP = {2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'};
+
+// ---- таблиця "діагональних" напрямків (для алгебраїчних z = k·(...), масштабованих цілим k) ----
+const ANGLES12 = [
+  {angle:45,  reC:1,reSurd:false,reSign:1, imC:1,imSurd:false,imSign:1, fam:'r2'},
+  {angle:135, reC:1,reSurd:false,reSign:-1,imC:1,imSurd:false,imSign:1, fam:'r2'},
+  {angle:-45, reC:1,reSurd:false,reSign:1, imC:1,imSurd:false,imSign:-1,fam:'r2'},
+  {angle:-135,reC:1,reSurd:false,reSign:-1,imC:1,imSurd:false,imSign:-1,fam:'r2'},
+  {angle:30,  reC:1,reSurd:true, reSign:1, imC:1,imSurd:false,imSign:1, fam:'std'},
+  {angle:150, reC:1,reSurd:true, reSign:-1,imC:1,imSurd:false,imSign:1, fam:'std'},
+  {angle:-30, reC:1,reSurd:true, reSign:1, imC:1,imSurd:false,imSign:-1,fam:'std'},
+  {angle:-150,reC:1,reSurd:true, reSign:-1,imC:1,imSurd:false,imSign:-1,fam:'std'},
+  {angle:60,  reC:1,reSurd:false,reSign:1, imC:1,imSurd:true, imSign:1, fam:'std'},
+  {angle:120, reC:1,reSurd:false,reSign:-1,imC:1,imSurd:true, imSign:1, fam:'std'},
+  {angle:-60, reC:1,reSurd:false,reSign:1, imC:1,imSurd:true, imSign:-1,fam:'std'},
+  {angle:-120,reC:1,reSurd:false,reSign:-1,imC:1,imSurd:true, imSign:-1,fam:'std'},
+];
+const AXIS4 = [
+  {angle:0,  reC:1,reSurd:false,reSign:1,imC:0,imSurd:false,imSign:1, fam:'axis'},
+  {angle:90, reC:0,reSurd:false,reSign:1,imC:1,imSurd:false,imSign:1, fam:'axis'},
+  {angle:180,reC:1,reSurd:false,reSign:-1,imC:0,imSurd:false,imSign:1,fam:'axis'},
+  {angle:-90,reC:0,reSurd:false,reSign:1,imC:1,imSurd:false,imSign:-1,fam:'axis'},
+];
+function algebraicStr(e, k){
+  let s = '';
+  if (e.reC !== 0) { s += (e.reSign < 0 ? '-' : '') + surdTerm(k, e.reSurd); }
+  if (e.imC !== 0) {
+    let mag = surdTerm(k, e.imSurd);
+    if (mag === '1') mag = '';
+    if (s === '') { s = (e.imSign < 0 ? '-' : '') + mag + 'i'; }
+    else { s += (e.imSign < 0 ? '-' : '+') + mag + 'i'; }
+  }
+  return s || '0';
+}
+
+// ---- таблиця точок одиничного кола (для Re[e^{iθ}] і 1/z типу задач) ----
+const UNIT16 = [
+ {angle:0,   reStr:'1',     imStr:'0',    reNum:1,              imNum:0},
+ {angle:30,  reStr:'√3/2',  imStr:'1/2',  reNum:Math.sqrt(3)/2, imNum:0.5},
+ {angle:45,  reStr:'√2/2',  imStr:'√2/2', reNum:Math.SQRT2/2,   imNum:Math.SQRT2/2},
+ {angle:60,  reStr:'1/2',   imStr:'√3/2', reNum:0.5,            imNum:Math.sqrt(3)/2},
+ {angle:90,  reStr:'0',     imStr:'1',    reNum:0,              imNum:1},
+ {angle:120, reStr:'-1/2',  imStr:'√3/2', reNum:-0.5,           imNum:Math.sqrt(3)/2},
+ {angle:135, reStr:'-√2/2', imStr:'√2/2', reNum:-Math.SQRT2/2,  imNum:Math.SQRT2/2},
+ {angle:150, reStr:'-√3/2', imStr:'1/2',  reNum:-Math.sqrt(3)/2,imNum:0.5},
+ {angle:180, reStr:'-1',    imStr:'0',    reNum:-1,             imNum:0},
+ {angle:-30, reStr:'√3/2',  imStr:'-1/2', reNum:Math.sqrt(3)/2, imNum:-0.5},
+ {angle:-45, reStr:'√2/2',  imStr:'-√2/2',reNum:Math.SQRT2/2,   imNum:-Math.SQRT2/2},
+ {angle:-60, reStr:'1/2',   imStr:'-√3/2',reNum:0.5,            imNum:-Math.sqrt(3)/2},
+ {angle:-90, reStr:'0',     imStr:'-1',   reNum:0,              imNum:-1},
+ {angle:-120,reStr:'-1/2',  imStr:'-√3/2',reNum:-0.5,           imNum:-Math.sqrt(3)/2},
+ {angle:-135,reStr:'-√2/2', imStr:'-√2/2',reNum:-Math.SQRT2/2,  imNum:-Math.SQRT2/2},
+ {angle:-150,reStr:'-√3/2', imStr:'-1/2', reNum:-Math.sqrt(3)/2,imNum:-0.5},
+];
+const PI_FRAC = {0:'0',30:'π/6',45:'π/4',60:'π/3',90:'π/2',120:'2π/3',135:'3π/4',150:'5π/6',180:'π',
+  '-30':'−π/6','-45':'−π/4','-60':'−π/3','-90':'−π/2','-120':'−2π/3','-135':'−3π/4','-150':'−5π/6'};
+function unitAlgStr(e){
+  let s = '';
+  if (e.reStr !== '0') s += e.reStr;
+  if (e.imStr !== '0') {
+    const neg = e.imStr.startsWith('-');
+    let mag = neg ? e.imStr.slice(1) : e.imStr;
+    if (mag === '1') mag = '';
+    else if (mag.includes('/')) mag = `(${mag})`;
+    if (s === '') s = (neg ? '-' : '') + mag + 'i';
+    else s += (neg ? '-' : '+') + mag + 'i';
+  }
+  return s || '0';
+}
+function scaleFracStr(fracStr, M){
+  if (fracStr === '0') return '0';
+  const neg = fracStr.startsWith('-');
+  const body = neg ? fracStr.slice(1) : fracStr;
+  let out;
+  if (!body.includes('/')) { out = M * (neg ? -1 : 1); return String(out); }
+  const [num, den] = body.split('/');
+  const half = M / Number(den);
+  const magStr = num === '1' ? String(half) : (half === 1 ? num : `${half}${num}`);
+  return (neg ? '-' : '') + magStr;
+}
+function axisDesc(angle){
+  return { 0:'додатній дійсній півосі', 180:"від'ємній дійсній півосі", 90:'додатній уявній півосі', '-90':"від'ємній уявній півосі" }[angle];
+}
+
+// 1) |z̄| через піфагорову трійку
+const PYTHAG = [[3,4,5],[6,8,10],[5,12,13],[8,15,17],[7,24,25],[9,12,15],[20,21,29],[12,16,20],[9,40,41],[10,24,26],[12,35,37],[15,20,25]];
+function genPythagZ(excludeIdx){
+  let idx; do { idx = rnd(0, PYTHAG.length - 1); } while (idx === excludeIdx);
+  const t = PYTHAG[idx];
+  const swap = pick([true, false]);
+  const legA = swap ? t[1] : t[0], legB = swap ? t[0] : t[1];
+  const a = legA * pick([1,-1]), b = legB * pick([1,-1]);
+  return { idx, a, b, c: t[2] };
+}
+function genQ1(){
+  const z = genPythagZ(-1);
+  return {
+    type:'num',
+    prompt: `Дано <b>z = ${fmtComplexInt(z.a,z.b)}</b>. Знайдіть модуль спряженого числа z̄, тобто |z̄|.`,
+    hint: "z̄ відрізняється лише знаком уявної частини; це не впливає на суму квадратів дійсної та уявної частин.",
+    expected: z.c, tol: 0.01,
+    display: String(z.c),
+    explain: `z̄ = ${fmtComplexInt(z.a,-z.b)}, і |z̄| = √(${Math.abs(z.a)}²+${Math.abs(z.b)}²) = √${z.a*z.a+z.b*z.b} = ${z.c} — той самий модуль, що й у z, оскільки |z̄| = |z| завжди.`,
+    _excludeIdx: z.idx
+  };
+}
+function genQ2(excludeIdx){
+  const z = genPythagZ(excludeIdx);
+  return {
+    type:'num',
+    prompt: `Дано <b>z = ${fmtComplexInt(z.a,z.b)}</b>. Знайдіть |z|.`,
+    hint: `${Math.abs(z.a)}, ${Math.abs(z.b)}, ${z.c} — піфагорова трійка.`,
+    expected: z.c, tol: 0.01,
+    display: String(z.c),
+    explain: `|z| = √(${Math.abs(z.a)}²+${Math.abs(z.b)}²) = √${z.a*z.a+z.b*z.b} = ${z.c}.`
+  };
+}
+
+// 3) arg(z) для "табличного" кута
+function genQ3(){
+  const e = pick(ANGLES12), k = rnd(1,3);
+  const zStr = algebraicStr(e,k);
+  return {
+    type:'num',
+    prompt: `Дано <b>z = ${zStr}</b>. Знайдіть arg(z) у градусах (з проміжку (−180°, 180°]).`,
+    hint: `Зобразіть z на комплексній площині й визначте, під яким табличним кутом до дійсної осі лежить вектор.`,
+    expected: e.angle, tol: 0.5,
+    display: `${e.angle}°`,
+    explain: `Дійсна й уявна частини z відповідають табличним значенням cos і sin, звідки arg(z) = ${e.angle}°.`
+  };
+}
+
+// 4) концептуальне питання — параметрів для рандомізації немає, лишаємо без змін
+function genQ4(){
+  return {
+    type:'num',
+    prompt: "Комплексне число z дорівнює своєму спряженому, z = z̄. Чому дорівнює <b>додатний</b> (тобто більший за нуль) аргумент такого числа, у градусах?",
+    hint: "З рівності z = z̄ випливає, що z — дійсне число. У дійсного числа можливі лише два значення аргументу: 0° або 180°.",
+    expected: 180, tol: 0.5,
+    display: "180°",
+    explain: "z = z̄ означає, що уявна частина z дорівнює нулю, тобто z — дійсне число. Аргумент дійсного додатного числа дорівнює 0°, а від'ємного — 180°. Оскільки 0° не є додатним значенням, єдиний можливий додатний аргумент — 180° (він відповідає від'ємним дійсним числам)."
+  };
+}
+
+// 5) arg у градусах, не табличний кут (наближено, із заданою точністю)
+function genQ5(){
+  let a,b; do { a = rnd(2,9); b = rnd(2,9); } while (a === b);
+  const val = Math.atan2(b,a) * 180/Math.PI;
+  return {
+    type:'num',
+    prompt: `Дано <b>z = ${a} + ${b}i</b>. Знайдіть arg(z) у градусах, з точністю до 2 знаків після коми.`,
+    hint: `Кут тут не є 'табличним' значенням — знадобиться arctan(${b}/${a}) на калькуляторі (результат переведіть у градуси).`,
+    expected: val, tol: 0.05,
+    display: `≈ ${val.toFixed(2)}°`,
+    explain: `arg(z) = arctan(${b}/${a}) ≈ ${val.toFixed(3)}° — приклад кута, що не є табличним значенням.`
+  };
+}
+
+// 6-7) добуток: |z1 z2| і arg(z1 z2) — пов'язана пара
+function genZ1Z2(){ return { m1: rnd(2,9), m2: rnd(2,9), t1: rnd(5,85), t2: rnd(5,85) }; }
+function genQ6(p){
+  return {
+    type:'num',
+    prompt: `z₁ = ${p.m1}(cos${p.t1}° + i·sin${p.t1}°), z₂ = ${p.m2}(cos${p.t2}° + i·sin${p.t2}°). Знайдіть |z₁·z₂|.`,
+    hint: "Модулі при множенні перемножуються.",
+    expected: p.m1*p.m2, tol: 0.01,
+    display: String(p.m1*p.m2),
+    explain: `|z₁·z₂| = ${p.m1}·${p.m2} = ${p.m1*p.m2}.`
+  };
+}
+function genQ7(p){
+  const s = p.t1+p.t2;
+  return {
+    type:'num',
+    prompt: "Для тих самих z₁, z₂ знайдіть arg(z₁·z₂) у градусах.",
+    hint: "Аргументи при множенні додаються.",
+    expected: s, tol: 0.5,
+    display: `${s}°`,
+    explain: `arg(z₁·z₂) = ${p.t1}° + ${p.t2}° = ${s}°.`
+  };
+}
+
+// 8) ділення — гарантовано цілий результат
+function genQ8(){
+  let p,q,re,im;
+  do { p = rnd(-4,4); q = rnd(-4,4); } while (p===0 || q===0);
+  do { re = rnd(-3,3); im = rnd(-3,3); } while (re===0 && im===0);
+  const numRe = re*p - im*q, numIm = re*q + im*p;
+  const D = p*p+q*q;
+  const crossRe = numRe*p + numIm*q, crossIm = numIm*p - numRe*q;
+  return {
+    type:'complex',
+    prompt: `Обчисліть <b>(${fmtComplexInt(numRe,numIm)}) / (${fmtComplexInt(p,q)})</b> і запишіть результат в алгебраїчній формі (наприклад: -1+2i).`,
+    hint: `Домножте чисельник і знаменник на число, спряжене до знаменника: (${fmtComplexInt(p,-q)}).`,
+    expectedRe: re, expectedIm: im, tol: 0.01,
+    display: fmtComplexInt(re,im),
+    explain: `(${fmtComplexInt(numRe,numIm)})(${fmtComplexInt(p,-q)}) / ((${fmtComplexInt(p,q)})(${fmtComplexInt(p,-q)})) = (${signNum(crossRe)} ${crossIm<0?'−':'+'} ${Math.abs(crossIm)}i) / ${D} = ${fmtComplexInt(re,im)}.`
+  };
+}
+
+// 9) коло |z|=r
+function genQ9(){
+  const r = rnd(2,20);
+  return {
+    type:'text',
+    prompt: `Яка фігура задається рівнянням <b>|z| = ${r}</b> на комплексній площині?`,
+    hint: "|z| — це відстань від точки z до початку координат.",
+    accepted: ['коло'],
+    display: `коло радіуса ${r} з центром у початку координат`,
+    explain: `|z| = ${r} означає, що відстань від z до точки 0 стала і дорівнює ${r} — це геометричне означення кола.`
+  };
+}
+
+// 10) степінь у тригонометричній формі + зведення аргументу
+function genQ10(){
+  const theta = rnd(5,175), n = rnd(3,9);
+  const raw = theta*n, red = reduceAngle(raw);
+  return {
+    type:'num',
+    prompt: `Знайдіть головне значення arg[(cos${theta}° + i·sin${theta}°)${SUP[n]}] у градусах (з проміжку (−180°, 180°]).`,
+    hint: `Спершу порахуйте ${n}·${theta}° = ${raw}°, а потім зведіть результат до проміжку (−180°, 180°].`,
+    expected: red, tol: 0.5,
+    display: `${red}°`,
+    explain: `${n}·${theta}° = ${raw}°, що при зведенні до проміжку (−180°,180°] дає ${red}°.`
+  };
+}
+
+// 11) Re[e^{iθ}] на одиничному колі — відповідь лише десятковим числом
+function genQ11(){
+  const e = pick(UNIT16);
+  const isWhole = Number.isInteger(e.reNum);
+  const dec = isWhole ? String(e.reNum) : e.reNum.toFixed(2);
+  return {
+    type:'num',
+    prompt: `Знайдіть Re[e<sup>i·${PI_FRAC[e.angle]}</sup>]. Якщо число нецілe, округліть до 2 знаків після коми.`,
+    hint: `e<sup>iθ</sup> = cos θ + i·sin θ; тут θ = ${PI_FRAC[e.angle]} = ${e.angle}°. Обчисліть cos(${e.angle}°) як десятковий дріб.`,
+    expected: e.reNum, tol: 0.01,
+    display: dec,
+    explain: `Re[e<sup>i·${PI_FRAC[e.angle]}</sup>] = cos(${e.angle}°) = ${e.reStr}${isWhole ? '' : ` ≈ ${dec}`}.`
+  };
+}
+
+// 12-13) обернене до одиничного числа — пов'язана пара (алгебраїчна й показникова форма)
+const AXIS4U = UNIT16.filter(e => [90,-90].includes(e.angle)); // лише i та −i
+function genQ1213Base(){
+  const e = pick(AXIS4U);
+  const recAngle = reduceAngle(-e.angle);
+  const rec = AXIS4U.find(u => u.angle === recAngle);
+  return { e, rec };
+}
+function genQ12(p){
+  const z0 = unitAlgStr(p.e), recStr = unitAlgStr(p.rec);
+  const dispExtra = p.rec.reNum === 0 ? ` (тобто 0 ${p.rec.imNum<0?'−':'+'} ${Math.abs(p.rec.imNum)}i)` : '';
+  return {
+    type:'complex',
+    placeholder: "a+bi",
+    prompt: `Чому дорівнює <b>1/(${z0})</b> в алгебраїчній формі (a+bi)?`,
+    hint: "Скористайтесь тим, що для z з |z|=1 виконується 1/z = z̄ (спряжене число) — достатньо змінити знак уявної частини.",
+    expectedRe: p.rec.reNum, expectedIm: p.rec.imNum, tol: 0.01,
+    display: `${recStr}${dispExtra}`,
+    explain: `1/z = z̄ для |z| = 1, а z̄ отримуємо зміною знака уявної частини: ${z0} → ${recStr}.`
+  };
+}
+function genQ13(p){
+  const z0 = unitAlgStr(p.e), recStr = unitAlgStr(p.rec);
+  return {
+    type:'num',
+    prompt: `Запишіть 1/(${z0}) у показниковій формі r·e<sup>iθ</sup>. Чому дорівнює θ у градусах (з проміжку (−180°, 180°])?`,
+    hint: `r тут дорівнює 1, а число ${recStr} лежить на ${axisDesc(p.rec.angle)}.`,
+    expected: p.rec.angle, tol: 0.5,
+    display: `${p.rec.angle}°`,
+    explain: `1/(${z0}) = ${recStr} = 1·e<sup>i·${p.rec.angle}°</sup>, тобто θ = ${p.rec.angle}°.`
+  };
+}
+
+// 14) спряжене дійсного числа
+function genQ14(){
+  let v; do { v = rnd(-20,20); } while (v===0);
+  return {
+    type:'num',
+    prompt: `Дано <b>z = ${v}</b>. Чому дорівнює спряжене число z̄?`,
+    hint: "Дійсна частина не змінюється, а уявна частина у дійсного числа дорівнює нулю.",
+    expected: v, tol: 0.01,
+    display: String(v),
+    explain: `Для будь-якого дійсного числа z̄ = z = ${v}, оскільки уявна частина дорівнює 0, і міняти в ній знак нічого.`
+  };
+}
+
+// 16) Re(z) для z = M·e^{iθ} — відповідь лише десятковим числом
+function genQ16(){
+  const e = pick(UNIT16), M = pick([2,4,6]);
+  const val = M*e.reNum;
+  const str = scaleFracStr(e.reStr, M); // лишається тільки для пояснення (точна форма)
+  const isWhole = Number.isInteger(val);
+  const dec = isWhole ? String(val) : val.toFixed(2);
+  return {
+    type:'num',
+    prompt: `Дано <b>z = ${M}·e<sup>i·${PI_FRAC[e.angle]}</sup></b>. Знайдіть Re(z). Якщо число нецілe, округліть до 2 знаків після коми.`,
+    hint: `Re(z) = |z|·cos(arg z); ${PI_FRAC[e.angle]} = ${e.angle}°. Порахуйте як десятковий дріб.`,
+    expected: val, tol: 0.02,
+    display: dec,
+    explain: `Re(z) = ${M}·cos(${e.angle}°) = ${M}·(${e.reStr}) = ${str}${isWhole ? '' : ` ≈ ${dec}`}.`
+  };
+}
+
+// 18-19) степінь в алгебраїчній формі — модуль і аргумент — пов'язана пара
+function genPowerBase(){
+  const pool = ANGLES12.concat(AXIS4);
+  const e = pick(pool);
+  let k,n;
+  if (e.fam === 'r2') { k = rnd(1,2); n = pick([2,4,6,8]); }
+  else { k = rnd(1,3); n = rnd(2,6); }
+  const zStr = algebraicStr(e,k);
+  const modStr = e.fam==='r2' ? surd2Term(k) : (e.fam==='std' ? String(2*k) : String(k));
+  const modPow = e.fam==='r2' ? Math.round(Math.pow(k,n)*Math.pow(2,n/2)) : Math.round(Math.pow(e.fam==='std'?2*k:k, n));
+  const argRaw = e.angle*n, argRed = reduceAngle(argRaw);
+  return { e,k,n,zStr,modStr,modPow,argRaw,argRed };
+}
+function genQ18(p){
+  return {
+    type:'num',
+    prompt: `Дано <b>z = ${p.zStr}</b>. Знайдіть |z${SUP[p.n]}|.`,
+    hint: `Спершу знайдіть |z|, а потім піднесіть результат до ${p.n}-го степеня.`,
+    expected: p.modPow, tol: 0.01,
+    display: String(p.modPow),
+    explain: `|z| = ${p.modStr}, тому |z${SUP[p.n]}| = (${p.modStr})${SUP[p.n]} = ${p.modPow}.`
+  };
+}
+function genQ19(p){
+  return {
+    type:'num',
+    prompt: "Для того самого z, знайдіть головне значення arg(z" + SUP[p.n] + ") у градусах (з проміжку (−180°, 180°]).",
+    hint: `arg(z) = ${p.e.angle}°; помножте на ${p.n} і зведіть результат до потрібного проміжку.`,
+    expected: p.argRed, tol: 0.5,
+    display: `${p.argRed}°`,
+    explain: `${p.n}·${p.e.angle}° = ${p.argRaw}°, що при зведенні до проміжку (−180°,180°] дає ${p.argRed}°.`
+  };
+}
+
+// ==== НОВІ ЗАДАЧІ НА ФОРМУЛУ МУАВРА (розв'язування рівнянь xⁿ = a+bi) ====
+function genMoivreBase(){
+  const e = pick(ANGLES12), k = rnd(1,4), n = pick([3,5]);
+  const rhs = algebraicStr(e,k);
+  const rootsRaw = [];
+  for (let j=0;j<n;j++) rootsRaw.push(reduceAngle((e.angle+360*j)/n));
+  return { e,k,n,rhs,rootsRaw };
+}
+function sumExpr(arr){ return arr.map((v,i)=> i===0?String(v):(v<0?`− ${Math.abs(v)}`:`+ ${v}`)).join(' '); }
+function genMoivreSet(){
+  const {e,n,rhs,rootsRaw} = genMoivreBase();
+  return {
+    type:'set',
+    prompt: `Розв'яжіть рівняння <b>x${SUP[n]} = ${rhs}</b>. Знайдіть аргументи (у градусах) усіх ${n} коренів. Перелічіть через кому (порядок не важливий).`,
+    hint: `Спершу запишіть праву частину в тригонометричній формі — її аргумент дорівнює ${e.angle}°. За формулою Муавра аргументи коренів: (${e.angle}° + 360°·j)/${n} для j = 0, 1, ..., ${n-1}; зведіть кожен до проміжку (−180°, 180°].`,
+    expectedSet: rootsRaw.slice(), tol: 0.5,
+    display: rootsRaw.map(a=>a+'°').join(', '),
+    explain: `Аргумент правої частини — ${e.angle}°. Аргументи коренів: ${rootsRaw.map((a,j)=>`(${e.angle}°+360°·${j})/${n}=${a}°`).join('; ')}.`
+  };
+}
+function genMoivreSum(){
+  const {e,n,rhs,rootsRaw} = genMoivreBase();
+  const sum = rootsRaw.reduce((a,b)=>a+b,0);
+  return {
+    type:'num',
+    prompt: `Розв'яжіть рівняння <b>x${SUP[n]} = ${rhs}</b> і знайдіть суму аргументів (у градусах) усіх ${n} коренів (кожен аргумент беріть із проміжку (−180°, 180°]).`,
+    hint: `Аргумент правої частини дорівнює ${e.angle}°. Знайдіть за формулою Муавра всі ${n} аргументів коренів, зведіть кожен до проміжку (−180°,180°], і лише тоді додайте.`,
+    expected: sum, tol: 0.5,
+    display: `${sum}°`,
+    explain: `Аргументи коренів: ${rootsRaw.join('°, ')}°. Сума: ${sumExpr(rootsRaw)} = ${sum}°.`
+  };
+}
+function genMoivreCount(){
+  const {e,n,rhs,rootsRaw} = genMoivreBase();
+  const upper = rootsRaw.filter(a=>a>0 && a<180);
+  return {
+    type:'num',
+    prompt: `Розв'яжіть рівняння <b>x${SUP[n]} = ${rhs}</b>. Скільки з ${n} коренів мають аргумент у проміжку (0°, 180°) — тобто лежать у верхній півплощині (не на дійсній осі)?`,
+    hint: `Знайдіть за формулою Муавра всі ${n} аргументів коренів (кожен зведений до проміжку (−180°,180°]), а потім порахуйте, скільки з них строго більші за 0° і строго менші за 180°.`,
+    expected: upper.length, tol: 0.01,
+    display: String(upper.length),
+    explain: `Аргументи коренів: ${rootsRaw.join('°, ')}°. У проміжку (0°,180°) лежать: ${upper.length ? upper.join('°, ')+'°' : 'жодного'}. Отже, таких коренів — ${upper.length}.`
+  };
+}
+
+/* два-в-одному: модуль і аргумент добутку / степеня (по 0.5 б. за кожне число) */
+function genProd(){const p=genZ1Z2(),s=p.t1+p.t2,m=p.m1*p.m2;
+ return{type:'vec',tol:.5,
+  prompt:`z₁ = ${p.m1}(cos${p.t1}° + i·sin${p.t1}°), z₂ = ${p.m2}(cos${p.t2}° + i·sin${p.t2}°). Знайдіть |z₁·z₂| та arg(z₁·z₂) у градусах. Відповідь — два числа через кому: спочатку модуль, потім аргумент.`,
+  expected:[m,s],display:`|z₁·z₂| = ${m}, arg(z₁·z₂) = ${s}°`,
+  explain:`Модулі перемножуються: ${p.m1}·${p.m2} = ${m}; аргументи додаються: ${p.t1}° + ${p.t2}° = ${s}°.`}}
+function genPow(){const p=genPowerBase();
+ return{type:'vec',tol:.5,
+  prompt:`Дано <b>z = ${p.zStr}</b>. Знайдіть |z${SUP[p.n]}| та головне значення arg(z${SUP[p.n]}) у градусах (з проміжку (−180°, 180°]). Відповідь — два числа через кому: спочатку модуль, потім аргумент.`,
+  expected:[p.modPow,p.argRed],display:`|z${SUP[p.n]}| = ${p.modPow}, arg(z${SUP[p.n]}) = ${p.argRed}°`,
+  explain:`|z| = ${p.modStr}, тому |z${SUP[p.n]}| = ${p.modPow}. arg(z) = ${p.e.angle}°; ${p.n}·${p.e.angle}° = ${p.argRaw}°, що після зведення до проміжку (−180°, 180°] дає ${p.argRed}°.`}}
+return{genQ2,genQ3,genQ8,genQ10,genQ12,genQ1213Base,genQ16,genMoivreSet,genMoivreSum,genMoivreCount,genProd,genPow};
+})();
+
+/* ===== Частина 2: лінійна алгебра (генератори з linear-algebra-quiz.html) ===== */
+const LA=(()=>{
+// ===================== ДОПОМІЖНІ ФУНКЦІЇ =====================
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[rnd(0, arr.length - 1)];
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const RAW = String.raw;
+const BS = '\\';
+const M = s => BS + '(' + s + BS + ')';   // inline LaTeX
+const D = s => BS + '[' + s + BS + ']';   // display LaTeX
+const NZ = [-3,-2,-1,1,2,3];
+
+function tx(v){ return typeof v === 'number' ? String(v === 0 ? 0 : v) : v; }
+function paren(v){ return typeof v === 'number' ? (v < 0 ? `(${v})` : String(v)) : v; }
+function fr(n, d){
+  if (d < 0){ n = -n; d = -d; }
+  const g = gcd(n, d) || 1; n /= g; d /= g;
+  if (d === 1) return String(n === 0 ? 0 : n);
+  return (n < 0 ? '-' : '') + BS + 'frac{' + Math.abs(n) + '}{' + d + '}';
+}
+function pm(rows){ return RAW`\begin{pmatrix}` + rows.map(r => r.map(tx).join(' & ')).join(RAW` \\ `) + RAW`\end{pmatrix}`; }
+function vc(a){ return pm(a.map(x => [x])); }
+function randMat(r, c, lo, hi){ return Array.from({length:r}, () => Array.from({length:c}, () => rnd(lo, hi))); }
+function mulMV(A, x){ return A.map(row => row.reduce((s, a, j) => s + a * x[j], 0) + 0); }
+function det2(m){ return m[0][0]*m[1][1] - m[0][1]*m[1][0]; }
+function detN(A){
+  const n = A.length;
+  if (n === 1) return A[0][0];
+  let t = 0;
+  for (let j = 0; j < n; j++){
+    const minor = A.slice(1).map(r => r.filter((_, k) => k !== j));
+    t += (j % 2 ? -1 : 1) * A[0][j] * detN(minor);
+  }
+  return t + 0;
+}
+function eqTex(a, b, c){
+  const coef = (k, v) => (k === 1 ? '' : (k === -1 ? '-' : String(k))) + v;
+  let t = '';
+  if (a !== 0) t += coef(a, 'x');
+  if (b !== 0) t += (t === '' ? coef(b, 'y') : (b < 0 ? '-' : '+') + coef(Math.abs(b), 'y'));
+  return `${t}=${c}`;
+}
+function dotTex(a, b){ return a.map((v, i) => `${paren(v)}${BS}cdot ${paren(b[i])}`).join(' + '); }
+function linTex(c, S, v){ // c·v + S
+  const cs = c === 1 ? '' : (c === -1 ? '-' : String(c));
+  const ss = S === 0 ? '' : (S < 0 ? `-${-S}` : `+${S}`);
+  return `${cs}${v}${ss}`;
+}
+function cstr(re, im){
+  if (im === 0) return String(re);
+  const a = Math.abs(im), s = a === 1 ? 'i' : a + 'i';
+  if (re === 0) return (im < 0 ? '-' : '') + s;
+  return `${re}${im < 0 ? '-' : '+'}${s}`;
+}
+function divisors(n){ const r = []; for (let d = 1; d <= n; d++) if (n % d === 0) r.push(d); return r; }
+
+const TOPIC = {
+  dot:  'Скалярний добуток і ортогональність',
+  mv:   'Множення матриці на вектор',
+  norm: 'Норми, визначник, обернена матриця',
+  eig:  'Власні числа й власні вектори',
+  op:   'Матриця як лінійний оператор',
+  sys:  'Системи лінійних рівнянь',
+  basis:'Базис і розклад вектора'
+};
+
+// ===================== ТЕМА 1: СКАЛЯРНИЙ ДОБУТОК, ОРТОГОНАЛЬНІСТЬ =====================
+// 1) невідома компонента x, щоб вектори були ортогональні
+function genOrthoX(){
+  const n = pick([3, 4]);
+  const p = rnd(0, n - 1);
+  let q; do { q = rnd(0, n - 1); } while (q === p);
+  let a, b, x;
+  do {
+    x = pick([-5,-4,-3,-2,-1,1,2,3,4,5]);
+    a = []; b = [];
+    for (let i = 0; i < n; i++){ a.push(rnd(-3, 3)); b.push(pick(NZ)); }
+    b[q] = pick([-1, 1]); a[p] = x;
+    let s = 0; for (let i = 0; i < n; i++) if (i !== q) s += a[i] * b[i];
+    a[q] = (-s * b[q]) || 0;      // b[q] = ±1, тому a[q]·b[q] = −s
+  } while (a.some(v => Math.abs(v) > 9));
+  const inSecond = Math.random() < 0.5;
+  const v1 = inSecond ? b : a, v2 = inSecond ? a : b;
+  const d1 = v1.slice(), d2 = v2.slice();
+  (inSecond ? d2 : d1)[p] = 'x';
+  const cp = (inSecond ? v1 : v2)[p];            // коефіцієнт при x
+  let S = 0; for (let i = 0; i < n; i++) if (i !== p) S += v1[i] * v2[i];
+  const terms = d1.map((u, i) => `${paren(u)}${BS}cdot ${paren(d2[i])}`).join(' + ');
+  return {
+    topic: TOPIC.dot, type: 'num', tol: 0.005,
+    prompt: `Задано вектори ${D(RAW`\mathbf a=${vc(d1)},\qquad \mathbf b=${vc(d2)}`)} При якому значенні <b>x</b> вони ортогональні?`,
+    hint: `Вектори ортогональні тоді й лише тоді, коли їхній скалярний добуток дорівнює нулю: ${M(RAW`(\mathbf a,\mathbf b)=\sum a_ib_i=0`)}. Складіть рівняння відносно x.`,
+    expected: x, display: M(String(x)), sample: String(x),
+    explain: `${M(RAW`(\mathbf a,\mathbf b)=${terms}=${linTex(cp, S, 'x')}=0`)}, звідки ${M(RAW`x=-\frac{${S}}{${paren(cp)}}=${x}`)}.`,
+    meta: { v1, v2, p, x }
+  };
+}
+
+// 2) косинус кута між векторами з цілими довжинами
+const T3 = [[1,2,2],[2,3,6],[1,4,8],[4,4,7],[2,6,9],[6,6,7]];
+const T4 = [[1,1,3,5],[2,4,5,6],[1,2,4,10],[2,2,4,5]];
+function randSigned(t){ return shuffle(t).map(v => v * pick([-1, 1])); }
+const normInt = v => Math.round(Math.sqrt(v.reduce((s, c) => s + c*c, 0)));
+function genCosine(){
+  const a = randSigned(pick(T3)), b = randSigned(pick(T3));
+  const dot = a.reduce((s, v, i) => s + v * b[i], 0) + 0;
+  const na = normInt(a), nb = normInt(b);
+  return {
+    topic: TOPIC.dot, type: 'num', tol: 0.006,
+    prompt: `Знайдіть косинус кута між векторами ${D(RAW`\mathbf a=${vc(a)},\qquad \mathbf b=${vc(b)}`)}`,
+    hint: `${M(RAW`\cos\varphi=\dfrac{(\mathbf a,\mathbf b)}{\|\mathbf a\|\cdot\|\mathbf b\|}`)}. Довжини обох векторів тут — цілі числа.`,
+    expected: dot / (na * nb), display: M(fr(dot, na * nb)), sample: `${dot}/${na * nb}`,
+    explain: `${M(RAW`(\mathbf a,\mathbf b)=${dotTex(a, b)}=${dot}`)}; ${M(RAW`\|\mathbf a\|=${na},\ \|\mathbf b\|=${nb}`)}. Отже, ${M(RAW`\cos\varphi=\frac{${dot}}{${na}\cdot ${nb}}=${fr(dot, na * nb)}`)}.`,
+    meta: { a, b }
+  };
+}
+
+// 3) ортогональна матриця 2×2 з невідомим елементом
+function genOrthMat(){
+  let [p, q, r] = pick([[3,4,5],[5,12,13],[8,15,17]]);
+  if (Math.random() < 0.5){ [p, q] = [q, p]; }
+  const c1 = [p * pick([-1, 1]), q * pick([-1, 1])];
+  const s = pick([-1, 1]);
+  const c2 = [-s * c1[1], s * c1[0]];
+  const unk = rnd(0, 1), ans = c2[unk];
+  const Q = [[c1[0], unk === 0 ? 'x' : c2[0]], [c1[1], unk === 1 ? 'x' : c2[1]]];
+  const coefX = c1[unk], rest = c1[1 - unk] * c2[1 - unk];
+  return {
+    topic: TOPIC.dot, type: 'num', tol: 0.005,
+    prompt: `При якому значенні <b>x</b> матриця ${D(RAW`Q=\frac{1}{${r}}${pm(Q)}`)} є ортогональною?`,
+    hint: `Стовпчики ортогональної матриці попарно ортогональні (і мають одиничну довжину). Прирівняйте до нуля скалярний добуток першого й другого стовпчиків.`,
+    expected: ans, display: M(String(ans)), sample: String(ans),
+    explain: `${M(RAW`${r}^2(\mathbf q_1,\mathbf q_2)=${c1[0]}\cdot ${unk === 0 ? 'x' : paren(c2[0])}+${paren(c1[1])}\cdot ${unk === 1 ? 'x' : paren(c2[1])}=0`)}, звідки ${M(RAW`x=-\frac{${rest}}{${paren(coefX)}}=${ans}`)}. Перевірка довжини: ${M(RAW`${p}^2+${q}^2=${r}^2`)}, тож стовпчики справді нормовані.`,
+    meta: { Q: [[c1[0], c2[0]], [c1[1], c2[1]]], r, unk, ans }
+  };
+}
+
+// ===================== ТЕМА 2: МАТРИЦЯ × ВЕКТОР =====================
+function genMV(){
+  const [rows, cols] = pick([[2,2],[3,3],[3,3],[2,3],[3,2],[4,3],[2,4]]);
+  let A, x;
+  do { A = randMat(rows, cols, -3, 3); x = Array.from({length: cols}, () => rnd(-3, 3)); } while (x.every(v => v === 0));
+  const y = mulMV(A, x);
+  return {
+    topic: TOPIC.mv, type: 'vec', tol: 0.005,
+    prompt: `Обчисліть добуток ${D(RAW`A\mathbf x=${pm(A)}${vc(x)}`)} Відповідь — компоненти результату через кому.`,
+    hint: `Кожна компонента добутку — скалярний добуток відповідного рядка матриці на вектор x. Кількість компонент результату дорівнює кількості рядків матриці.`,
+    expected: y, display: M(vc(y)), sample: y.join(', '),
+    explain: `Матриця ${rows}×${cols}, вектор має ${cols} компоненти, тому результат має ${rows}: ${M(RAW`A\mathbf x=${vc(A.map(row => row.map((v, j) => `${paren(v)}\\cdot ${paren(x[j])}`).join('+')))}=${vc(y)}`)}`,
+    meta: { A, x, rows, cols }
+  };
+}
+function genFindAB(){
+  const a = rnd(-4, 4), b = rnd(-4, 4), m = rnd(-3, 3), n = rnd(-3, 3);
+  const x = [pick(NZ), pick(NZ)];
+  const A = [[a, m], [n, b]];
+  const r = mulMV(A, x);
+  return {
+    topic: TOPIC.mv, type: 'vec', tol: 0.005,
+    prompt: `Відомо, що ${D(RAW`\begin{pmatrix}a & ${m}\\ ${n} & b\end{pmatrix}${vc(x)}=${vc(r)}`)} Знайдіть <b>a</b> та <b>b</b> (через кому: спочатку a, потім b).`,
+    hint: `Запишіть добуток покомпонентно: перший рядок дає рівняння ${M(RAW`a\cdot ${paren(x[0])}+${paren(m)}\cdot ${paren(x[1])}=${r[0]}`)}, другий — рівняння для b.`,
+    expected: [a, b], display: M(RAW`a=${a},\ b=${b}`), sample: `${a}, ${b}`,
+    explain: `${M(RAW`a\cdot ${paren(x[0])}+${paren(m)}\cdot ${paren(x[1])}=${r[0]}\Rightarrow a=${a}`)}; ${M(RAW`${paren(n)}\cdot ${paren(x[0])}+b\cdot ${paren(x[1])}=${r[1]}\Rightarrow b=${b}`)}.`,
+    meta: { A, x, r, a, b }
+  };
+}
+
+// ===================== ТЕМА 3: НОРМИ, ВИЗНАЧНИК, ОБЕРНЕНА =====================
+function genNorms(){
+  const v = Math.random() < 0.5 ? randSigned(pick(T3)) : randSigned(pick(T4));
+  const l1 = v.reduce((s, c) => s + Math.abs(c), 0), l2 = normInt(v), sq = v.reduce((s, c) => s + c*c, 0);
+  return {
+    topic: TOPIC.norm, type: 'vec', tol: 0.005,
+    prompt: `Для вектора ${D(RAW`\mathbf v=${vc(v)}`)} знайдіть його норми ${M(RAW`\|\mathbf v\|_1`)} та ${M(RAW`\|\mathbf v\|_2`)}. Відповідь — через кому, у цьому порядку.`,
+    hint: `${M(RAW`\|\mathbf v\|_1=\sum|v_i|`)} — сума модулів компонент (${M(RAW`L_1`)}-норма); ${M(RAW`\|\mathbf v\|_2=\sqrt{\sum v_i^2}`)} — евклідова довжина (${M(RAW`L_2`)}-норма). Сума квадратів тут — точний квадрат.`,
+    expected: [l1, l2], display: M(RAW`\|\mathbf v\|_1=${l1},\ \|\mathbf v\|_2=${l2}`), sample: `${l1}, ${l2}`,
+    explain: `${M(RAW`\|\mathbf v\|_1=${v.map(c => Math.abs(c)).join('+')}=${l1}`)}; ${M(RAW`\|\mathbf v\|_2=\sqrt{${v.map(c => c*c).join('+')}}=\sqrt{${sq}}=${l2}`)}.`,
+    meta: { v }
+  };
+}
+function genTriDet(){
+  const n = 5, up = Math.random() < 0.5;
+  const d = Array.from({length: n}, () => pick([-2, -1, 1, 2, 3]));
+  if (Math.random() < 0.15) d[rnd(0, n - 1)] = 0;
+  const A = [];
+  for (let i = 0; i < n; i++){
+    A.push([]);
+    for (let j = 0; j < n; j++){
+      if (i === j) A[i].push(d[i]);
+      else if (up ? j > i : j < i) A[i].push(rnd(-5, 5));
+      else A[i].push(0);
+    }
+  }
+  const det = d.reduce((s, c) => s * c, 1) || 0;
+  return {
+    topic: TOPIC.norm, type: 'num', tol: 0.005,
+    prompt: `Знайдіть визначник матриці ${D(RAW`A=${pm(A)}`)}`,
+    hint: `Придивіться до розташування нулів: матриця ${up ? 'верхня' : 'нижня'} трикутна. Визначник трикутної матриці — добуток елементів головної діагоналі.`,
+    expected: det, display: M(String(det)), sample: String(det),
+    explain: `Матриця ${up ? 'верхня' : 'нижня'} трикутна, тому ${M(RAW`\det A=${d.map(paren).join('\\cdot ')}=${det}`)}.`,
+    meta: { A }
+  };
+}
+const H4 = [[1,1,1,1],[1,-1,1,-1],[1,1,-1,-1],[1,-1,-1,1]];
+function genInvOrth(){
+  const useH = Math.random() < 0.5;
+  let A, scale;
+  if (useH){
+    const rp = shuffle([0,1,2,3]), cp = shuffle([0,1,2,3]);
+    A = rp.map(i => cp.map(j => H4[i][j] * 1));
+    A = A.map(row => { const s = pick([-1, 1]); return row.map(v => v * s); });
+    scale = 2;
+  } else {
+    const perm = shuffle([0,1,2,3]);
+    A = perm.map(j => Array.from({length: 4}, (_, k) => k === j ? pick([-1, 1]) : 0));
+    scale = 1;
+  }
+  const row = rnd(0, 3);
+  const exp = A.map(r => r[row] / scale);
+  const names = ['перший','другий','третій','четвертий'];
+  const lead = scale === 2 ? RAW`\frac{1}{2}` : '';
+  return {
+    topic: TOPIC.norm, type: 'vec', tol: 0.005,
+    prompt: `Матриця ${D(RAW`A=${lead}${pm(A)}`)} є ортогональною. Знайдіть <b>${names[row]} рядок</b> оберненої матриці ${M(RAW`A^{-1}`)}. Відповідь — компоненти рядка через кому.`,
+    hint: `Для ортогональної матриці ${M(RAW`A^{-1}=A^{T}`)}. Рядки транспонованої матриці — це стовпчики початкової.`,
+    expected: exp, display: M(RAW`(${exp.map((_, i) => fr(A[i][row], scale)).join(',\\ ')})`), sample: exp.join(', '),
+    explain: `Оскільки ${M(RAW`A^{T}A=I`)}, маємо ${M(RAW`A^{-1}=A^{T}`)}. Рядок з номером ${row + 1} матриці ${M(RAW`A^{T}`)} — це стовпчик з номером ${row + 1} матриці ${M('A')}: ${M(RAW`(${exp.map((_, i) => fr(A[i][row], scale)).join(',\ ')})`)}.`,
+    meta: { A, scale, row }
+  };
+}
+
+// ===================== ТЕМА 4: ВЛАСНІ ЧИСЛА Й ВЕКТОРИ =====================
+function genEigFromVec(){
+  let lam; do { lam = rnd(-3, 3); } while (lam === 0);
+  const k = rnd(0, 2);
+  const v = [rnd(-2, 2), rnd(-2, 2), rnd(-2, 2)]; v[k] = 1;
+  const A = [[0,0,0],[0,0,0],[0,0,0]];
+  for (let i = 0; i < 3; i++){
+    let sum = 0;
+    for (let j = 0; j < 3; j++) if (j !== k){ A[i][j] = rnd(-2, 2); sum += A[i][j] * v[j]; }
+    A[i][k] = lam * v[i] - sum;
+  }
+  const Av = mulMV(A, v);
+  return {
+    topic: TOPIC.eig, type: 'num', tol: 0.005,
+    prompt: `Вектор ${M(RAW`\mathbf v=${vc(v)}`)} є власним вектором матриці ${D(RAW`A=${pm(A)}`)} Знайдіть відповідне власне число ${M(RAW`\lambda`)}.`,
+    hint: `Помножте матрицю на вектор: ${M(RAW`A\mathbf v=\lambda\mathbf v`)}. Порівняйте результат із v — він відрізняється від v лише числовим множником.`,
+    expected: lam, display: M(`\\lambda=${lam}`), sample: String(lam),
+    explain: `${M(RAW`A\mathbf v=${vc(Av)}=${paren(lam)}\cdot ${vc(v)}`)}, тому ${M(RAW`\lambda=${lam}`)}.`,
+    meta: { A, v, lam }
+  };
+}
+function genComplexEig(){
+  const a = rnd(-3, 3), b = rnd(1, 4);
+  let A;
+  if (Math.random() < 0.5){
+    const bs = pick([-1, 1]) * b;
+    A = [[a, -bs], [bs, a]];
+  } else {
+    const m = pick([-2, -1, 1, 2]);
+    const k = pick([-1, 1]) * pick(divisors(b*b + m*m));
+    A = [[a + m, -k], [(b*b + m*m) / k, a - m]];
+  }
+  const tr = A[0][0] + A[1][1], dt = det2(A);
+  return {
+    topic: TOPIC.eig, type: 'cset', tol: 0.005,
+    prompt: `Знайдіть власні числа матриці ${D(RAW`A=${pm(A)}`)} Відповідь — власні числа через кому (комплексні числа записуйте як <code>a+bi</code>).`,
+    hint: `Складіть характеристичне рівняння ${M(RAW`\lambda^2-(\operatorname{tr}A)\,\lambda+\det A=0`)}. Дискримінант вийде від'ємним: ${M(RAW`\sqrt{-D}=i\sqrt{D}`)}.`,
+    expectedSet: [{re: a, im: b}, {re: a, im: -b}],
+    display: M(`${cstr(a, b)},\\ ${cstr(a, -b)}`), sample: `${cstr(a, b)}, ${cstr(a, -b)}`,
+    explain: `${M(RAW`\operatorname{tr}A=${tr},\ \det A=${dt}`)}, отже ${M(RAW`\lambda^2-${paren(tr)}\lambda+${paren(dt)}=0`)}. Дискримінант ${M(RAW`D=${paren(tr)}^2-4\cdot ${paren(dt)}=${tr*tr - 4*dt}`)}, тож ${M(RAW`\lambda=\frac{${tr}\pm ${b*2}i}{2}=${cstr(a, b)},\ ${cstr(a, -b)}`)}.`,
+    meta: { A, a, b }
+  };
+}
+// симетрична матриця з раціональними нормованими власними векторами (піфагорова трійка 3-4-5), A = λ₁uuᵀ + λ₂wwᵀ
+function genSymEig(){
+  let p = 3, q = 4; if (Math.random() < 0.5){ p = 4; q = 3; }
+  p *= pick([-1, 1]); q *= pick([-1, 1]);
+  let l1 = rnd(1, 8), l2; do { l2 = rnd(1, 8); } while (l2 === l1);
+  const n11 = l1*p*p + l2*q*q, n12 = (l1 - l2)*p*q, n22 = l1*q*q + l2*p*p;   // чисельники над 25
+  const f = nn => Number((nn / 25).toFixed(2));
+  const A = [[f(n11), f(n12)], [f(n12), f(n22)]];
+  let lam, vx, vy;
+  if (l1 > l2){ lam = l1; vx = p; vy = q; } else { lam = l2; vx = -q; vy = p; }
+  if (vx < 0){ vx = -vx; vy = -vy; }
+  const tr = l1 + l2, dt = l1 * l2;
+  return {
+    topic: TOPIC.eig, type: 'vec', tol: 0.005,
+    prompt: `Симетрична матриця ${D(RAW`A=${pm(A)}`)} має натуральні власні числа. Знайдіть більше з них та відповідний нормований власний вектор із <b>додатною першою компонентою</b>. Відповідь — через кому: спочатку ${M(RAW`\lambda`)}, потім компоненти вектора (дроби на кшталт <code>3/5</code> допустимі).`,
+    hint: `Характеристичне рівняння: ${M(RAW`\lambda^2-(\operatorname{tr}A)\lambda+\det A=0`)}. Далі розв'яжіть ${M(RAW`(A-\lambda I)\mathbf v=0`)}, оберіть цілий вектор і поділіть на його довжину (пригадайте трійку 3, 4, 5).`,
+    expected: [lam, vx / 5, vy / 5],
+    display: M(RAW`\lambda=${lam},\ \mathbf v=\left(${fr(vx, 5)},\ ${fr(vy, 5)}\right)^{T}`),
+    sample: `${lam}, ${vx}/5, ${vy}/5`,
+    explain: `${M(RAW`\operatorname{tr}A=${tr},\ \det A=${dt}`)}, тож ${M(RAW`\lambda^2-${tr}\lambda+${dt}=0`)} і ${M(RAW`\lambda_{1,2}=${l1},\ ${l2}`)}. Для ${M(RAW`\lambda=${lam}`)} розв'язок ${M(RAW`(A-\lambda I)\mathbf v=0`)} пропорційний ${M(RAW`(${vx},\ ${vy})^{T}`)}; його довжина ${M(RAW`\sqrt{${vx*vx}+${vy*vy}}=5`)}, тому нормований вектор — ${M(RAW`\left(${fr(vx, 5)},\ ${fr(vy, 5)}\right)^{T}`)}.`,
+    meta: { A, lam, vx, vy, l1, l2 }
+  };
+}
+
+// асиметрична матриця з раціональними нормованими власними векторами: B = P·diag(λ₁,λ₂)·P⁻¹
+function genAsymEig(){
+  const pair = pick([[[3,4],[4,3]], [[3,-4],[4,-3]]]);
+  let [u, w] = pair;
+  if (Math.random() < 0.5){ [u, w] = [w, u]; }
+  let l1 = rnd(1, 8), l2; do { l2 = rnd(1, 8); } while (l2 === l1);   // u ↔ l1, w ↔ l2
+  const a = u[0], c = u[1], b = w[0], d = w[1];
+  let dt = a*d - b*c;                                                // = ±7
+  let n = [[a*l1*d - b*l2*c, a*b*(l2 - l1)], [c*d*(l1 - l2), -c*l1*b + d*l2*a]];
+  if (dt < 0){ dt = -dt; n = n.map(r => r.map(v => -v)); }
+  const exact = n.every(r => r.every(v => v % dt === 0));
+  const B = exact ? n.map(r => r.map(v => v / dt)) : n;
+  const lead = exact ? '' : RAW`\frac{1}{${dt}}`;
+  let lam, vx, vy;
+  if (l1 < l2){ lam = l1; vx = u[0]; vy = u[1]; } else { lam = l2; vx = w[0]; vy = w[1]; }
+  if (vx < 0){ vx = -vx; vy = -vy; }
+  const tr = l1 + l2, det = l1 * l2;
+  return {
+    topic: TOPIC.eig, type: 'vec', tol: 0.005,
+    prompt: `Матриця ${D(RAW`B=${lead}${pm(B)}`)} має два натуральні власні числа. Знайдіть <b>менше</b> з них та відповідний йому нормований власний вектор із додатною першою компонентою. Відповідь — через кому: спочатку ${M(RAW`\lambda`)}, потім компоненти вектора (дроби на кшталт <code>3/5</code> допустимі).`,
+    hint: `Слід матриці дорівнює сумі власних чисел, а визначник — їхньому добутку: складіть ${M(RAW`\lambda^2-(\operatorname{tr}B)\lambda+\det B=0`)}. Далі розв'яжіть ${M(RAW`(B-\lambda I)\mathbf v=0`)}, оберіть цілий вектор і поділіть на його довжину (трійка 3, 4, 5). Матриця не симетрична, тож власні вектори тут не ортогональні.`,
+    expected: [lam, vx / 5, vy / 5],
+    display: M(RAW`\lambda=${lam},\ \mathbf v=\left(${fr(vx, 5)},\ ${fr(vy, 5)}\right)^{T}`),
+    sample: `${lam}, ${vx}/5, ${vy}/5`,
+    explain: `${M(RAW`\operatorname{tr}B=${tr},\ \det B=${det}`)}, тож ${M(RAW`\lambda^2-${tr}\lambda+${det}=0`)} і ${M(RAW`\lambda_{1,2}=${Math.min(l1, l2)},\ ${Math.max(l1, l2)}`)}. Для меншого ${M(RAW`\lambda=${lam}`)} розв'язок ${M(RAW`(B-\lambda I)\mathbf v=0`)} пропорційний ${M(RAW`(${vx},\ ${vy})^{T}`)}; його довжина ${M(RAW`\sqrt{${vx*vx}+${vy*vy}}=5`)}, тому нормований вектор — ${M(RAW`\left(${fr(vx, 5)},\ ${fr(vy, 5)}\right)^{T}`)}.`,
+    meta: { B: n.map(r => r.map(v => v / dt)), l1, l2, u, w, lam, vx, vy }
+  };
+}
+
+// ===================== ТЕМА 5: МАТРИЦЯ ЯК ЛІНІЙНИЙ ОПЕРАТОР =====================
+const OPS = [
+  { m: [[1,0],[0,-1]],  t: RAW`відбиття відносно осі Ox (${M(RAW`y\to -y`)})` },
+  { m: [[-1,0],[0,1]],  t: RAW`відбиття відносно осі Oy (${M(RAW`x\to -x`)})` },
+  { m: [[0,1],[1,0]],   t: RAW`відбиття відносно бісектриси першого координатного кута, прямої ${M('y=x')} (міняє місцями x та y)` },
+  { m: [[0,-1],[-1,0]], t: RAW`відбиття відносно прямої ${M('y=-x')} (${M(RAW`(x,y)\to(-y,-x)`)})` },
+  { m: [[-1,0],[0,-1]], t: `поворот на 180° навколо початку координат` },
+  { m: [[0,1],[-1,0]],  t: `поворот на 90° за годинниковою стрілкою` },
+  { m: [[0,-1],[1,0]],  t: `поворот на 90° проти годинникової стрілки` },
+  { m: [[1,0],[0,1]],   t: `нічого не робить — це одинична матриця` }
+];
+function genOperatorMCQ(){
+  const idx = rnd(0, OPS.length - 1), A = OPS[idx].m;
+  return {
+    topic: TOPIC.op, type: 'mcq',
+    prompt: `Матриця ${D(RAW`A=${pm(A)}`)} діє на вектори-стовпчики ${M(RAW`(x,y)^{T}`)} у стандартній системі координат (Ox — праворуч, Oy — угору). Що робить це перетворення?`,
+    hint: `Подивіться, куди переходять базисні вектори ${M(RAW`\mathbf e_1=(1,0)^{T}`)} та ${M(RAW`\mathbf e_2=(0,1)^{T}`)}: їхні образи — це стовпчики матриці.`,
+    options: OPS.map(o => o.t), expectedIdx: idx, sample: String(idx),
+    display: OPS[idx].t,
+    explain: `Стовпчики матриці — образи базисних векторів: ${M(RAW`A\mathbf e_1=${vc([A[0][0], A[1][0]])},\ A\mathbf e_2=${vc([A[0][1], A[1][1]])}`)}. Це ${OPS[idx].t}.`,
+    meta: { A, idx }
+  };
+}
+function genAreaScale(){
+  let A; do { A = randMat(2, 2, -3, 3); } while (det2(A) === 0);
+  const S = rnd(2, 9), dt = det2(A);
+  return {
+    topic: TOPIC.op, type: 'num', tol: 0.005,
+    prompt: `Матриця ${M(RAW`A=${pm(A)}`)} діє на площині як лінійне перетворення. Фігура ${M(RAW`\Phi`)} має площу <b>${S}</b>. Яку площу має образ фігури ${M(RAW`\Phi`)} після дії ${M('A')}?`,
+    hint: `Площа будь-якої фігури множиться на ${M(RAW`|\det A|`)}. Знак визначника на площу не впливає (він лише показує, чи змінюється орієнтація).`,
+    expected: Math.abs(dt) * S, display: M(String(Math.abs(dt) * S)), sample: String(Math.abs(dt) * S),
+    explain: `${M(RAW`\det A=${paren(A[0][0])}\cdot ${paren(A[1][1])}-${paren(A[0][1])}\cdot ${paren(A[1][0])}=${dt}`)}. Площа множиться на ${M(RAW`|\det A|=${Math.abs(dt)}`)}: ${M(RAW`${Math.abs(dt)}\cdot ${S}=${Math.abs(dt) * S}`)}.`,
+    meta: { A, S }
+  };
+}
+const DET_OPTS = [
+  `Площа збільшується, орієнтація зберігається`,
+  `Площа зменшується, орієнтація зберігається`,
+  `Площа й орієнтація зберігаються`,
+  `Площа збільшується, орієнтація змінюється на протилежну`,
+  `Площа зменшується, орієнтація змінюється на протилежну`,
+  `Площа зберігається, орієнтація змінюється на протилежну`,
+  `Площа стає нульовою (образ — відрізок або точка), оберненої матриці немає`
+];
+function genDetSignMCQ(){
+  const cat = rnd(0, 6);
+  let N, s = 1;
+  const rm = () => randMat(2, 2, -3, 3);
+  if (cat === 0){ do { N = rm(); } while (det2(N) < 2 || det2(N) > 9); }
+  else if (cat === 1){ s = pick([2, 3]); do { N = rm(); } while (!(det2(N) >= 1 && det2(N) < s*s)); }
+  else if (cat === 2){ const k = pick(NZ); N = pick([[[1,k],[0,1]], [[1,0],[k,1]], [[0,-1],[1,0]], [[0,1],[-1,0]], [[-1,0],[0,-1]], [[2,1],[1,1]], [[1,1],[1,2]], [[3,2],[1,1]], [[2,3],[1,2]]]); }
+  else if (cat === 3){ do { N = rm(); } while (det2(N) > -2 || det2(N) < -9); }
+  else if (cat === 4){ s = pick([2, 3]); do { N = rm(); } while (!(det2(N) <= -1 && det2(N) > -s*s)); }
+  else if (cat === 5){ N = pick([[[1,0],[0,-1]], [[-1,0],[0,1]], [[0,1],[1,0]], [[0,-1],[-1,0]], [[2,1],[1,0]], [[1,1],[2,1]], [[1,2],[1,1]], [[1,2],[2,3]]]); }
+  else { do { const a = rnd(-3, 3), b = rnd(-3, 3), k = rnd(-3, 3); N = [[a, b], [k*a, k*b]]; } while (N.every(r => r.every(v => v === 0))); }
+  const dn = det2(N) + 0, dd = s * s;
+  const lead = s > 1 ? RAW`\frac{1}{${s}}` : '';
+  return {
+    topic: TOPIC.op, type: 'mcq',
+    prompt: `Матриця ${D(RAW`A=${lead}${pm(N)}`)} задає лінійне перетворення площини. Як воно змінює площі фігур та їхню орієнтацію (напрям обходу контура)?`,
+    hint: `Обчисліть ${M(RAW`\det A`)}. Модуль ${M(RAW`|\det A|`)} — у скільки разів змінюється площа (більше 1 — збільшується, менше 1 — зменшується, 0 — образ вироджується). Знак: плюс — орієнтація зберігається, мінус — змінюється на протилежну.`,
+    options: DET_OPTS, expectedIdx: cat, sample: String(cat), display: DET_OPTS[cat],
+    explain: `${M(s > 1 ? RAW`\det A=\frac{1}{${dd}}\cdot ${paren(dn)}=${fr(dn, dd)}` : RAW`\det A=${dn}`)}. Отже: ${DET_OPTS[cat].toLowerCase()}.`,
+    meta: { N, s, cat }
+  };
+}
+
+// ===================== ДОДАТКОВІ ТИПИ =====================
+const SYS_OPTS = [
+  `0 розв'язків`,
+  `1 розв'язок`,
+  `2 розв'язки`,
+  `3 розв'язки`,
+  `Безліч розв'язків`,
+  `Неможливо визначити, не розв'язуючи систему`
+];
+function genSysCount(){
+  const kind = pick([0, 1, 2]);
+  let a1, b1, a2, b2, c1, c2;
+  if (kind === 1){
+    const N4 = [-4,-3,-2,-1,1,2,3,4], N6 = [-6,-5,-4,-3,-2,-1,1,2,3,4,5,6];
+    do { a1 = pick(N4); b1 = pick(N4); a2 = pick(N4); b2 = pick(N4); }
+    while (a1*b2 - a2*b1 === 0);
+    c1 = pick(N6); c2 = pick(N6);
+  } else {
+    const p = pick([-2, -1, 1, 2]), q = pick([-2, -1, 1, 2]);
+    let m1, m2; do { m1 = pick([-2, -1, 1, 2]); m2 = pick([-2, -1, 1, 2]); } while (m1 === m2);
+    a1 = m1*p; b1 = m1*q; a2 = m2*p; b2 = m2*q;
+    if (kind === 2){ const t = pick([-3, -2, -1, 1, 2, 3]); c1 = m1*t; c2 = m2*t; }
+    else { const N6 = [-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]; do { c1 = pick(N6); c2 = pick(N6); } while (c1*m2 === c2*m1); }
+  }
+  const dl = a1*b2 - a2*b1, dx = c1*b2 - c2*b1, dy = a1*c2 - a2*c1;
+  const idx = kind === 0 ? 0 : (kind === 1 ? 1 : 4);
+  const detLine = M(RAW`\Delta=\begin{vmatrix}${a1}&${b1}\\${a2}&${b2}\end{vmatrix}=${dl}`);
+  const why = kind === 1
+    ? `${detLine}. Оскільки ${M(RAW`\Delta\neq 0`)}, за правилом Крамера розв'язок єдиний: ${M(RAW`x=\frac{\Delta_x}{\Delta}=${fr(dx, dl)},\ y=\frac{\Delta_y}{\Delta}=${fr(dy, dl)}`)}.`
+    : (kind === 0
+      ? `${detLine}. Далі ${M(RAW`\Delta_x=\begin{vmatrix}${c1}&${b1}\\${c2}&${b2}\end{vmatrix}=${dx}`)}, ${M(RAW`\Delta_y=\begin{vmatrix}${a1}&${c1}\\${a2}&${c2}\end{vmatrix}=${dy}`)}: ${M(RAW`\Delta=0`)}, але ${dx !== 0 ? M(RAW`\Delta_x\neq 0`) : M(RAW`\Delta_y\neq 0`)}, тож система несумісна.`
+      : `${detLine}. Далі ${M(RAW`\Delta_x=${dx}`)}, ${M(RAW`\Delta_y=${dy}`)}: усі три визначники нульові, а рядки коефіцієнтів ненульові, тож друге рівняння є кратним першого і розв'язків безліч.`);
+  return {
+    topic: TOPIC.sys, type: 'mcq',
+    prompt: `Скільки розв'язків має система ${D(RAW`\begin{cases}${eqTex(a1, b1, c1)}\\ ${eqTex(a2, b2, c2)}\end{cases}`)}`,
+    hint: `Складіть визначник ${M(RAW`\Delta`)} із коефіцієнтів при x та y. Якщо ${M(RAW`\Delta\neq 0`)} — за правилом Крамера розв'язок єдиний. Якщо ${M(RAW`\Delta=0`)} — обчисліть ${M(RAW`\Delta_x`)} та ${M(RAW`\Delta_y`)}: обидва нульові — розв'язків безліч, інакше їх немає. Лінійна система не може мати рівно 2 чи 3 розв'язки.`,
+    options: SYS_OPTS, expectedIdx: idx, sample: String(idx), display: SYS_OPTS[idx],
+    explain: `${why} Визначники дають відповідь, не розв'язуючи систему до кінця.`,
+    meta: { kind: 'sys', a1, b1, c1, a2, b2, c2, idx }
+  };
+}
+
+function genBasisDecomp(){
+  const ortho = Math.random() < 0.4;
+  let B, c;
+  if (ortho){
+    const base = [[1,2,2],[2,1,-2],[2,-2,1]];
+    const perm = shuffle([0, 1, 2]);
+    B = shuffle(base).map(v => perm.map(k => v[k] * 1)).map(v => { const sg = pick([-1, 1]); return v.map(x => x * sg); });
+    c = [pick(NZ), pick(NZ), pick(NZ)];
+  } else {
+    do { B = [[rnd(-3,3), rnd(-3,3)], [rnd(-3,3), rnd(-3,3)]]; } while (B[0][0]*B[1][1] - B[0][1]*B[1][0] === 0);
+    c = [pick([-4,-3,-2,-1,1,2,3,4]), pick([-4,-3,-2,-1,1,2,3,4])];
+  }
+  const n = B.length;
+  const v = Array.from({length: n}, (_, k) => B.reduce((sum, b, i) => sum + c[i] * b[k], 0) + 0);
+  const bs = B.map((b, i) => RAW`\mathbf b_${i + 1}=${vc(b)}`).join(RAW`,\quad `);
+  const sumTex = c.map((ci, i) => `${paren(ci)}${vc(B[i])}`).join('+');
+  let explain;
+  if (ortho){
+    explain = `Базис ортогональний, ${M(RAW`(\mathbf b_i,\mathbf b_i)=9`)}, тому ${M(RAW`c_i=\frac{(\mathbf v,\mathbf b_i)}{(\mathbf b_i,\mathbf b_i)}`)}: ` +
+      B.map((b, i) => M(RAW`c_${i + 1}=\frac{${dotTex(v, b)}}{9}=${c[i]}`)).join('; ') + '.';
+  } else {
+    explain = `Умова ${M(RAW`\mathbf v=c_1\mathbf b_1+c_2\mathbf b_2`)} — це система лінійних рівнянь, її розв'язок ${M(RAW`c_1=${c[0]},\ c_2=${c[1]}`)}. Перевірка: ${M(RAW`${sumTex}=${vc(v)}`)}.`;
+  }
+  return {
+    topic: TOPIC.basis, type: 'vec', tol: 0.005,
+    prompt: `Задано базис ${D(bs)} Розкладіть вектор ${D(RAW`\mathbf v=${vc(v)}`)} за цим базисом, тобто ${M(RAW`\mathbf v=\sum_i c_i\mathbf b_i`)}. Відповідь — коефіцієнти розкладу через кому, у порядку базисних векторів.`,
+    hint: ortho
+      ? `Перевірте, що базисні вектори попарно ортогональні. Тоді ${M(RAW`c_i=\dfrac{(\mathbf v,\mathbf b_i)}{(\mathbf b_i,\mathbf b_i)}`)}. (Можна й через систему лінійних рівнянь, але так швидше.)`
+      : `Рівність ${M(RAW`\mathbf v=\sum_i c_i\mathbf b_i`)} покоординатно дає систему лінійних рівнянь відносно коефіцієнтів ${M(RAW`c_i`)}.`,
+    expected: c, display: M(RAW`(${c.join(',\\ ')})`), sample: c.join(', '),
+    explain,
+    meta: { kind: 'basis', B, v, c, ortho }
+  };
+}
+
+function genDetInvTrans(){
+  const n = pick([2, 3]), inv = Math.random() < 0.5;
+  let A, d;
+  do { A = randMat(n, n, n === 2 ? -4 : -2, n === 2 ? 4 : 2); d = detN(A); } while (d === 0 || Math.abs(d) > 8);
+  let calc;
+  if (n === 2) calc = M(RAW`\det A=${paren(A[0][0])}\cdot ${paren(A[1][1])}-${paren(A[0][1])}\cdot ${paren(A[1][0])}=${d}`);
+  else {
+    const a = A, pr = (i, j, k) => `${paren(a[0][i])}\\cdot ${paren(a[1][j])}\\cdot ${paren(a[2][k])}`;
+    calc = M(RAW`\det A=${pr(0,1,2)}+${pr(1,2,0)}+${pr(2,0,1)}-${pr(2,1,0)}-${pr(0,2,1)}-${pr(1,0,2)}=${d}`) + ' (правило Саррюса)';
+  }
+  const exp = inv ? 1 / d : d;
+  return {
+    topic: TOPIC.norm, type: 'num', tol: 0.005,
+    prompt: `Матриця ${D(RAW`A=${pm(A)}`)} Чому дорівнює ${M(inv ? RAW`\det\left(A^{-1}\right)` : RAW`\det\left(A^{T}\right)`)}?`,
+    hint: inv
+      ? `З рівності ${M(RAW`\det A\cdot\det(A^{-1})=\det I=1`)} випливає, що ${M(RAW`\det(A^{-1})=1/\det A`)}. Спершу обчисліть ${M(RAW`\det A`)}${n === 3 ? ' (правило Саррюса або розклад за рядком)' : ''}.`
+      : `Транспонування не змінює визначник: ${M(RAW`\det(A^{T})=\det A`)}. Тож достатньо обчислити ${M(RAW`\det A`)}${n === 3 ? ' (правило Саррюса або розклад за рядком)' : ''}.`,
+    expected: exp, display: M(inv ? fr(1, d) : String(d)), sample: inv ? `1/(${d})` : String(d),
+    explain: `${calc}. ` + (inv ? `Отже, ${M(RAW`\det(A^{-1})=\frac{1}{\det A}=${fr(1, d)}`)}.` : `Отже, ${M(RAW`\det(A^{T})=\det A=${d}`)}.`),
+    meta: { kind: 'detinv', A, inv, d }
+  };
+}
+
+return{genOrthoX,genCosine,genOrthMat,genMV,genDetInvTrans,genFindAB,genBasisDecomp,genNorms,genTriDet,genSysCount,genEigFromVec,genComplexEig,genSymEig,genOperatorMCQ,genAreaScale,genDetSignMCQ};
+})();
+
+/* ===== складання варіанта (10 + 10) ===== */
+function makeQuestions(){const r=()=>Math.random()<.5,o=a=>a[Math.floor(Math.random()*a.length)];
+ const cx=[CX.genQ2(-1),CX.genQ3(),CX.genQ8(),CX.genProd(),CX.genQ10(),CX.genQ12(CX.genQ1213Base()),CX.genQ16(),CX.genPow(),CX.genMoivreSet(),(r()?CX.genMoivreSum:CX.genMoivreCount)()];
+ const la=[LA.genOrthoX(),LA.genCosine(),LA.genOrthMat(),(r()?LA.genMV:LA.genDetInvTrans)(),(r()?LA.genFindAB:LA.genBasisDecomp)(),LA.genNorms(),(r()?LA.genTriDet:LA.genSysCount)(),LA.genEigFromVec(),(r()?LA.genComplexEig:LA.genSymEig)(),o([LA.genOperatorMCQ,LA.genAreaScale,LA.genDetSignMCQ])()];
+ cx.forEach(q=>q.part=0);la.forEach(q=>q.part=1);return[...cx,...la]}
+
+/* ===== розбір відповідей ===== */
+function parseExpr(raw){
+  if(raw==null)return NaN;
+  let s=String(raw).toLowerCase().trim().replace(/[−–]/g,'-');
+  if(s==='')return NaN;
+  s=s.replace(/,/g,'.').replace(/√/g,'sqrt').replace(/π/g,'pi').replace(/\s+/g,'');
+  if(!/^[0-9+\-*/().pisqrt]+$/.test(s))return NaN;
+  s=s.replace(/pi/g,'Math.PI').replace(/sqrt/g,'Math.sqrt');
+  try{const v=Function('"use strict";return ('+s+')')();return(typeof v==='number'&&isFinite(v))?v:NaN}catch(e){return NaN}}
+function parseComplexAnswer(raw){
+  if(raw==null)return null;
+  let s=String(raw).toLowerCase().replace(/\s+/g,'').replace(/,/g,'.').replace(/[−–]/g,'-');
+  if(s==='')return null;
+  if(s[0]!=='+'&&s[0]!=='-')s='+'+s;
+  const terms=s.match(/[+-][^+-]+/g);if(!terms)return null;
+  let re=0,im=0;
+  for(const t of terms){
+    if(t.endsWith('i')){let c=t.slice(0,-1).replace(/\*$/,'');if(c==='+'||c==='')c='1';else if(c==='-')c='-1';
+      const v=parseExpr(c.replace(/^\+/,''));if(isNaN(v))return null;im+=v}
+    else{const v=parseExpr(t);if(isNaN(v))return null;re+=v}}
+  return{re,im}}
+function splitItems(raw){let s=String(raw).trim().replace(/[−–]/g,'-');if(/^[(\[].*[)\]]$/.test(s))s=s.slice(1,-1);return s}
+function parseVec(raw){
+  const s=splitItems(raw);if(!s)return null;
+  let it=s.includes(';')?s.split(';'):s.includes(',')?s.split(','):s.split(/\s+/);
+  it=it.map(t=>t.trim()).filter(t=>t!=='');if(!it.length)return null;
+  const v=it.map(parseExpr);return v.some(isNaN)?null:v}
+function parseCSet(raw){
+  const s=splitItems(raw);if(!s)return null;
+  const it=(s.includes(';')?s.split(';'):s.split(',')).map(t=>t.trim()).filter(Boolean),out=[];
+  for(const x of it){
+    if(x.includes('±')){const a=parseComplexAnswer(x.replace('±','+')),b=parseComplexAnswer(x.replace('±','-'));if(!a||!b)return null;out.push(a,b)}
+    else{const c=parseComplexAnswer(x);if(!c)return null;out.push(c)}}
+  return out.length?out:null}
+/* частка бала 0…1 (часткові бали — для відповідей з кількох чисел) */
+function gradeQ(q,raw){
+  const t=q.type;let f=0;
+  if(t==='num'){const v=parseExpr(raw);f=(!isNaN(v)&&Math.abs(v-q.expected)<=q.tol)?1:0}
+  else if(t==='complex'){const z=parseComplexAnswer(raw);f=(z&&Math.abs(z.re-q.expectedRe)<=q.tol&&Math.abs(z.im-q.expectedIm)<=q.tol)?1:0}
+  else if(t==='vec'){const p=parseVec(raw);if(p&&p.length<=q.expected.length){let m=0;q.expected.forEach((e,k)=>{if(k<p.length&&Math.abs(p[k]-e)<=q.tol)m++});f=m/q.expected.length}}
+  else if(t==='set'){const p=parseVec(raw);if(p){const u=new Array(p.length).fill(false);let m=0;
+    q.expectedSet.forEach(e=>{for(let k=0;k<p.length;k++)if(!u[k]&&Math.abs(p[k]-e)<=q.tol){u[k]=true;m++;break}});
+    f=m/Math.max(q.expectedSet.length,p.length)}}
+  else if(t==='cset'){const p=parseCSet(raw);if(p){const u=new Array(p.length).fill(false);let m=0;
+    q.expectedSet.forEach(e=>{for(let k=0;k<p.length;k++)if(!u[k]&&Math.abs(p[k].re-e.re)<=q.tol&&Math.abs(p[k].im-e.im)<=q.tol){u[k]=true;m++;break}});
+    f=m/Math.max(q.expectedSet.length,p.length)}}
+  else if(t==='mcq')f=(raw!==''&&+raw===q.expectedIdx)?1:0;
+  return f}
+
+/* ===== капча: вектори a і b у площині з нормаллю, близькою до горизонталі (нахил ≤ 25°), cos φ = s·(0.3…0.92) ===== */
+function capVecs(T,s,r){
+  const c=s*(.3+r()*.62),sn=Math.sqrt(1-c*c),al=(r()*2-1)*.436,
+    n=new T.Vector3(0,Math.sin(al),Math.cos(al)),u=new T.Vector3(r()-.5,r()-.5,r()-.5);
+  u.addScaledVector(n,-u.dot(n));if(u.lengthSq()<1e-3)u.set(1,0,0);
+  const e1=u.normalize(),e2=new T.Vector3().crossVectors(n,e1);
+  return{c,n,e1,e2,a:e1.clone(),b:e1.clone().multiplyScalar(c).addScaledVector(e2,sn)}}
+/*PURE-END*/
+
+/* ====================== інтерфейс ====================== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let RNG,seed,NAME,t0,tick,done=false,Q=[];
+const mr=Math.random,sh=a=>[...a].sort(()=>mr()-.5);
+const MATH_OPTS={delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false},pendingTs=[];
+function typeset(el){if(window.renderMathInElement){try{renderMathInElement(el,MATH_OPTS)}catch(e){}}else pendingTs.push(el)}
+addEventListener('DOMContentLoaded',()=>pendingTs.splice(0).forEach(typeset));
+function loadThree(){if(window.THREE)return Promise.resolve(1);return new Promise(r=>{const e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';e.onload=()=>r(1);e.onerror=()=>r(0);document.head.appendChild(e)})}
+
+const PH={vec:'числа через кому',cset:'комплексні числа через кому',set:'числа через кому',complex:'a+bi',num:'число або дріб'};
+const qhtml=(q,i)=>`<div class="q" data-i="${i}"><div class="qh"><b>Питання ${i+1}</b><i>1 б.</i></div><p class="qp">${q.prompt}</p>`+
+ (q.type==='mcq'?`<div class="opts">${q.options.map((o,k)=>`<label class="opt"><input type="radio" name="q${i}" value="${k}" class="ni"> <span>${o}</span></label>`).join('')}</div>`
+  :`<input type="text" class="ni" placeholder="${PH[q.type]||''}" autocomplete="off" size="32">`)+'<div class="fb"></div></div>';
+function render(){
+ const part=(k,t)=>`<section id="p${k}"><h2>${t} <i>10 б.</i></h2>${Q.map((q,i)=>q.part===k?qhtml(q,i):'').join('')}</section>`;
+ $('#app').innerHTML='<p class="hint" style="margin:14px 4px">Формат відповіді: число або дріб (<code>3/5</code>, <code>-7</code>, <code>0.6</code> — десятковий дріб із крапкою або комою). Якщо відповідь складається з кількох чисел — запишіть їх через кому в порядку, вказаному в умові; скільки їх має бути, визначайте самі. Комплексні числа: <code>2+3i</code>, <code>-i</code>. Кути — у градусах.</p>'+part(0,'Частина 1. Комплексні числа')+part(1,'Частина 2. Лінійна алгебра');
+ typeset($('#app'))}
+const rawOf=i=>{if(Q[i].type==='mcq'){const c=$(`input[name="q${i}"]:checked`);return c?c.value:''}return $(`.q[data-i="${i}"] input.ni`).value.trim()};
+const upd=()=>{if(Q.length&&!done)$('#pg').textContent=Q.filter((q,i)=>rawOf(i)!=='').length+'/'+Q.length};
+function restore(ans){ans.forEach((v,i)=>{if(v==='')return;if(Q[i].type==='mcq'){const r=$(`input[name="q${i}"][value="${v}"]`);if(r)r.checked=true}else $(`.q[data-i="${i}"] input.ni`).value=v})}
+
+/* ---------- капча «доброчесності»: 9 плиток, 3D-вектори ---------- */
+function timing(cl,first){if(!cl.length)return .3;let ok=1,n=1;const iv=cl.map((c,i)=>c[0]-(i?cl[i-1][0]:0));ok=+(cl[0][0]>=first);
+ if(cl.length>=3){n++;const m=iv.reduce((s,x)=>s+x,0)/iv.length,sd=Math.sqrt(iv.reduce((s,x)=>s+(x-m)**2,0)/iv.length);ok+=sd>=80}
+ return ok/n}
+const CAPHEAD=want=>`<div class="hd2"><small>Виберіть усі плитки, де скалярний добуток (a, b)</small><b>${want>0?'додатний':'від’ємний'}</b>`;
+const CAPFOOT='<div class="ft"><small>Перевірка доброчесності</small><button class="vb">ПЕРЕВІРИТИ</button></div>';
+function chalD(box){return new Promise(res=>{
+ const want=mr()<.5?1:-1,nt=3+Math.floor(mr()*2),sg=sh([...Array(nt).fill(want),...Array(9-nt).fill(-want)]);
+ box.innerHTML=CAPHEAD(want)+'<small></small></div><div id="gl3"></div>'+CAPFOOT;
+ const host=box.querySelector('#gl3'),W=host.clientWidth||380,r=new THREE.WebGLRenderer({antialias:true});
+ r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.setSize(W,W);r.setClearColor(0xeef1f5);host.appendChild(r.domElement);
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,50);cam.position.z=9.2;
+ const V=THREE.Vector3,arrow=(d,len,col)=>{const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:col}),hl=.26,
+   s1=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,len-hl,10),m),h1=new THREE.Mesh(new THREE.ConeGeometry(.11,hl,16),m);
+   s1.position.y=(len-hl)/2;h1.position.y=len-hl/2;g.add(s1,h1);g.quaternion.setFromUnitVectors(new V(0,1,0),d);return g};
+ const ts=sg.map((s,i)=>{const v=capVecs(THREE,s,mr),la=.72+mr()*.28,lb=.72+mr()*.28,spin=new THREE.Group(),tg=new THREE.Group(),
+   bgm=new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false,depthWrite:false}),bg=new THREE.Mesh(new THREE.PlaneGeometry(2.3,2.3),bgm),
+   basis=new THREE.Matrix4().makeBasis(v.e1,v.e2,v.n),
+   dm=new THREE.Mesh(new THREE.CircleGeometry(1.05,48),new THREE.MeshBasicMaterial({color:0x4a90e2,transparent:true,opacity:.17,side:THREE.DoubleSide,depthWrite:false})),
+   rg=new THREE.Mesh(new THREE.RingGeometry(1.02,1.06,64),new THREE.MeshBasicMaterial({color:0x4a90e2,transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false}));
+   bg.renderOrder=-1;[dm,rg].forEach(m=>{m.setRotationFromMatrix(basis);spin.add(m)});
+   spin.add(arrow(v.a,la,0x0f766e),arrow(v.b,lb,0xe11d48));
+   tg.position.set((i%3-1)*2.6,(1-Math.floor(i/3))*2.6,0);tg.add(bg,spin);sc.add(tg);
+   spin.userData={a:mr()*6.28};bg.userData={i};return{tg,bg,spin,m:bgm}});
+ const sel=new Set(),clicks=[],t0c=performance.now(),rc=new THREE.Raycaster(),bgs=ts.map(o=>o.bg);let last=performance.now(),run=true;
+ /* повільно, коли диск ребром до камери, і швидко, коли він повернутий обличчям (щоб скриншот ловив «незручний» ракурс) */
+ (function loop(t){if(!run)return;const dt=Math.min((t-last)/1000,.1);last=t;ts.forEach(o=>{const u=o.spin.userData;u.a+=dt*1.3*(.25+.75*Math.abs(Math.cos(u.a)));o.spin.rotation.y=u.a});r.render(sc,cam);requestAnimationFrame(loop)})(performance.now());
+ r.domElement.onclick=e=>{const b=r.domElement.getBoundingClientRect();rc.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-((e.clientY-b.top)/b.height*2-1)},cam);const h=rc.intersectObjects(bgs)[0];if(!h)return;const i=h.object.userData.i,o=ts[i];
+  if(sel.has(i)){sel.delete(i);o.m.color.set(0xffffff);o.tg.scale.setScalar(1)}else{sel.add(i);o.m.color.set(0x9cc3ff);o.tg.scale.setScalar(.88)}clicks.push([performance.now()-t0c,0])};
+ box.querySelector('.vb').onclick=()=>{run=false;let ok=0;sg.forEach((s,i)=>ok+=(sel.has(i)===(s===want)));r.dispose();res({acc:ok/9,tm:timing(clicks,4000)})}})}
+/* запасний варіант, якщо three.js не завантажився: ті самі плитки, але з координатами */
+function chalN(box){return new Promise(res=>{
+ const want=mr()<.5?1:-1,nt=3+Math.floor(mr()*2),rv=()=>[0,0,0].map(()=>Math.floor(mr()*7)-3),
+  mk=s=>{for(;;){const a=rv(),b=rv();if(s*(a[0]*b[0]+a[1]*b[1]+a[2]*b[2])>=2)return{s,a,b}}},
+  tl=sh([...Array(nt).fill(want),...Array(9-nt).fill(-want)]).map(mk),clicks=[],t0c=performance.now(),sel=new Set();
+ box.innerHTML=CAPHEAD(want)+'<small>3D-сцена не завантажилась — оцініть за координатами</small></div><div class="tl">'+tl.map((x,i)=>`<div class="tile" data-i="${i}">a=(${x.a})<br>b=(${x.b})</div>`).join('')+'</div>'+CAPFOOT;
+ box.querySelector('.tl').onclick=e=>{const d=e.target.closest('.tile');if(!d)return;const i=+d.dataset.i;if(sel.has(i)){sel.delete(i);d.classList.remove('on')}else{sel.add(i);d.classList.add('on')}clicks.push([performance.now()-t0c,0])};
+ box.querySelector('.vb').onclick=()=>{let ok=0;tl.forEach((x,i)=>ok+=(sel.has(i)===(x.s===want)));res({acc:ok/9,tm:timing(clicks,2000)})}})}
+async function runCaptcha(){const t3=loadThree(),ov=document.createElement('div');ov.id='cap';ov.innerHTML='<div class="rc"><div class="box"><div class="chk" id="ck"></div><div>Я сумлінний студент (-ка)<br><small>і ШІ мені не допомагав (ну майже 😉)</small></div></div></div>';document.body.appendChild(ov);const rc=ov.firstChild;
+ await new Promise(r=>$('#ck').onclick=function(){this.innerHTML='<div class="sp"></div>';setTimeout(r,900)});
+ const g=(await t3)&&window.THREE,C=g?await chalD(rc):await chalN(rc);ov.remove();
+ return{pct:Math.round(100*(C.acc*.7+C.tm*.3)),v:g?'3D-вектори':'числові плитки, 3D не завантажився'}}
+
+/* ---------- сесія, таймер, протокол ---------- */
+function save(){if(!t0||done)return;try{localStorage.setItem(KEY,JSON.stringify({n:NAME,t0,ans:Q.map((_,i)=>rawOf(i))}))}catch(e){}}
+document.addEventListener('input',()=>{upd();save()});document.addEventListener('change',()=>{upd();save()});
+window.onbeforeunload=e=>{if(t0&&!done){e.preventDefault();return e.returnValue=''}};
+function begin(n,s){NAME=n;seed=seedFrom(n+(new URLSearchParams(location.search).get('v')||''));RNG=mul(seed);for(let i=0;i<8;i++)RNG();
+ const orig=Math.random;Math.random=RNG;try{Q=makeQuestions()}finally{Math.random=orig}
+ loadThree();render();if(s)restore(s.ans);t0=s?s.t0:Date.now();
+ $('#start').hidden=true;$('#app').hidden=false;$('#bar').hidden=false;upd();
+ tick=setInterval(()=>$('#tm').textContent=fmt(Date.now()-t0),500);save()}
+async function fin(){if(done)return;const un=Q.filter((q,i)=>rawOf(i)==='').length;
+ if(!confirm(`Завершити контрольну? ${un?`Без відповіді: ${un}. `:''}Змінити відповіді буде неможливо.`))return;
+ done=true;clearInterval(tick);const ms=Date.now()-t0;document.body.classList.add('done');const cap=await runCaptcha();
+ const res=Q.map((q,i)=>({raw:rawOf(i),f:0}));res.forEach((r,i)=>r.f=gradeQ(Q[i],r.raw));
+ res.forEach((r,i)=>{const q=Q[i],el=$(`.q[data-i="${i}"]`),v=r.f>.999?'ok':r.f>0?'part':'bad';
+  el.querySelectorAll('input.ni').forEach(e=>e.disabled=true);
+  const inp=el.querySelector('input[type=text]');if(inp)inp.classList.add(v);
+  if(q.type==='mcq')el.querySelectorAll('.opt').forEach((l,k)=>{if(k===q.expectedIdx)l.classList.add('ok');else if(l.querySelector('input').checked)l.classList.add('bad')});
+  el.querySelector('.fb').innerHTML=`<div class="${v}" style="padding:6px 10px"><b>${v==='ok'?'Вірно':v==='part'?'Частково':'Невірно'} · ${fmtPts(r.f)} б.</b><br>Правильна відповідь: ${q.display}<br><b>Розв’язання.</b> ${q.explain}</div>`});
+ typeset($('#app'));
+ const p=[0,1].map(k=>rd(res.reduce((s,r,i)=>s+(Q[i].part===k?r.f:0),0))),tot=rd(res.reduce((s,r)=>s+r.f,0)),mxs=[10,10],mx=20,
+  pl=p.join(','),sd=seed.toString(16),mc=`${PFX}|${tot}|${mx}|${pl}|${sd}|${sig([tot,mx,pl,sd].join('|'))}`;
+ $('#pg').textContent=tot+'/'+mx;
+ const rep=`<h2>Протокол контрольної роботи</h2><p><b>${esc(NAME)}</b><br>Дата й час здачі: ${new Date().toLocaleString('uk-UA')}<br>Витрачений час: ${fmt(ms)}<br>Довіра за капчею: ${cap.pct}% (${cap.v})<br>Код варіанта: ${sd}</p><div class="big">${tot} / ${mx}</div><div class="big2">${p.join(' / ')} <small>(максимум ${mxs.join(' / ')}: комплексні числа / лінійна алгебра)</small></div><p class="mc">Контрольний код: <span>${mc}</span></p><button class="b np" onclick="print()">Роздрукувати PDF</button>`;
+ $('#rp').innerHTML=rep;$('#rp').hidden=false;document.title=`${NAME}_${tot}`;scrollTo(0,0);
+ try{localStorage.setItem(KEY,JSON.stringify({done:1,rep}))}catch(e){}}
+$('#go').onclick=()=>{const n=$('#nm').value.trim();if(!n)return alert('Введіть прізвище та ім’я');begin(n)};
+$('#fin').onclick=fin;
+try{if(new URLSearchParams(location.search).has('reset'))localStorage.removeItem(KEY)}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(s&&s.done){$('#start').hidden=true;$('#rp').hidden=false;$('#rp').innerHTML=s.rep}
+ else if(s){if(confirm(`Знайдено незавершену спробу: ${s.n}. Продовжити?`))begin(s.n,s);else localStorage.removeItem(KEY)}}catch(e){}
+</script></body></html>
