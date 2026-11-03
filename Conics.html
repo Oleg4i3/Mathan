@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Криві другого порядку: визначення типу</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--ac:#1f4e79;--rd:#b03a2e;--gr:#2e7d4f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#f6f7f9;color:#1d232b;font:15px/1.5 Georgia,'Times New Roman',serif}
+.w{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:4px 0}.sub{color:#555;margin:0 0 10px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+nav button{font:inherit;padding:8px 14px;border:1px solid #b8c2cc;background:#fff;border-radius:6px;cursor:pointer}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tab{display:none}.tab.on{display:block}
+.card{background:#fff;border:1px solid #dde2e8;border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.row{display:flex;gap:14px;flex-wrap:wrap}.col{flex:1 1 380px;min-width:0}
+canvas{border:1px solid #cfd6de;border-radius:6px;max-width:100%;background:#fff}
+.step{border-left:3px solid var(--ac);padding:2px 10px;margin:8px 0;background:#fbfcfe;overflow-x:auto}
+.step h3{margin:2px 0;font-size:15px;color:var(--ac)}
+.dm{margin:4px 0;overflow-x:auto}
+math{font-size:1.1em}
+.ctl{display:flex;align-items:center;gap:8px;margin:3px 0}.ctl input[type=range]{flex:1}.ctl b{min-width:44px;text-align:right}
+table.t{border-collapse:collapse;width:100%}.t td,.t th{border:1px solid #dde2e8;padding:4px 8px;text-align:left;vertical-align:middle}.t th{background:#eef2f6}
+table.m{display:inline-table;border-left:2px solid #333;border-right:2px solid #333;border-radius:4px;margin:0 6px;vertical-align:middle}.m td{padding:1px 9px;text-align:center}
+details{border:1px solid #dde2e8;border-radius:8px;background:#fff;margin:10px 0;padding:6px 12px}summary{cursor:pointer;font-weight:bold;color:var(--ac)}
+input[type=text]{font:inherit;width:70px;padding:3px 5px;border:1px solid #b8c2cc;border-radius:4px}
+select,.btn{font:inherit;padding:5px 10px;border:1px solid #b8c2cc;border-radius:5px;background:#fff;cursor:pointer}.btn.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.fb{margin-top:8px;padding:8px 10px;border-radius:6px;display:none}.fb.ok{display:block;background:#e7f4ec;border:1px solid var(--gr)}.fb.bad{display:block;background:#fbeceb;border:1px solid var(--rd)}.fb.in{display:block;background:#eef2f6;border:1px solid #b8c2cc}
+.note{color:#555;font-size:13px}.k{color:var(--rd)}.teach{background:#fff4d6;border:1px solid #d9b44a;border-radius:6px;padding:5px 10px;margin-bottom:8px}
+</style></head><body><div class="w">
+<h1>Криві другого порядку: визначення типу</h1>
+<p class="sub tx">Центровані криві $ax^2+2bxy+cy^2=d$ (без лінійних членів, як для центрованих даних у PCA)</p>
+<nav id="nav"><button data-t="t1" class="on">1. Покроковий гайд</button><button data-t="t2">2. Тренажер</button><button data-t="t3">3. Індивідуальне завдання</button></nav>
+
+<section id="t1" class="tab on">
+<div class="card tx"><b>Ідея.</b> Рівняння з членом <i>xy</i> — це квадратична форма $\mathbf{x}^TA\mathbf{x}=d$. Симетричну матрицю $A$ можна діагоналізувати ортонормованим базисом із власних векторів; у цьому базисі член $x^*y^*$ зникає, і тип кривої видно за знаками власних чисел $\lambda_1,\lambda_2$ та знаком $d$.</div>
+<div class="row"><div class="col">
+<div class="card"><b>Інтерактив: змінюйте коефіцієнти</b>
+<div id="sl"></div>
+<canvas id="c1" width="460" height="460"></canvas>
+<div class="ctl"><span>Поворот базису φ</span><input type="range" id="phi" min="-90" max="90" step="1" value="0"><b id="phiv" style="min-width:90px">0°</b></div>
+<div id="phiinfo"></div>
+<button class="btn" id="tophi">φ = власний напрям θ</button>
+<p class="note">Синя крива — задана; червоні стрілки — канонічний базис $e_1^*,e_2^*$; зелені — довільний базис φ. Коефіцієнт при $x'y'$ у зеленому базисі обнуляється саме в напрямі власних векторів; біля них (±2°) слайдер «прилипає» до точного значення θ.</p></div>
+</div><div class="col"><div id="steps"></div></div></div>
+
+<div class="card"><b>Типи кривих (основна частина)</b><div id="tmain"></div>
+<p class="note tx">Тут $\lambda_1,\lambda_2$ — власні числа матриці $A$ у рівнянні $\lambda_1{x^*}^2+\lambda_2{y^*}^2=d$. Для $d>0$: обидва $\lambda>0$ — еліпс; різні знаки — гіпербола.</p></div>
+
+<details><summary>Спойлер 1: нецентровані дані (є лінійні члени)</summary>
+<p class="tx">Якщо рівняння має вигляд $\mathbf{x}^TA\mathbf{x}+\mathbf{l}^T\mathbf{x}=d_0$, спочатку зсувають початок у центр: розв'язують $A\mathbf{x}_0=-\tfrac12\mathbf{l}$ (якщо $\det A\ne0$), підставляють $\mathbf{x}=\mathbf{x}_0+\tilde{\mathbf{x}}$ і отримують центровану криву $\tilde{\mathbf{x}}^TA\tilde{\mathbf{x}}=d_0+\mathbf{x}_0^TA\mathbf{x}_0$ — далі як у гайді. У PCA це відповідає відніманню середнього. Нижче — крива з коефіцієнтами зі слайдерів, зсунута на $(x_0,y_0)$.</p>
+<div class="ctl"><span>x₀</span><input type="range" id="x0" min="-3" max="3" step="0.5" value="1"><b id="x0v"></b></div>
+<div class="ctl"><span>y₀</span><input type="range" id="y0" min="-3" max="3" step="0.5" value="-1"><b id="y0v"></b></div>
+<div id="shEq"></div><canvas id="c1s" width="360" height="360"></canvas></details>
+
+<details><summary>Спойлер 2: парабола</summary>
+<p class="tx">Парабола можлива лише при $\det A=0$ (одне власне число нульове, $\lambda_2=0$) та за наявності лінійного члена вздовж ядра $A$: $\lambda_1{x^*}^2+m\,y^*=0$. Без лінійних членів при $\lambda_2=0$ виходить не парабола, а пара паралельних прямих (спойлер 3). Канонічно: ${y^*}^2=2p\,x^*$.</p>
+<div class="ctl"><span>p</span><input type="range" id="pp" min="0.2" max="3" step="0.1" value="1"><b id="ppv"></b></div>
+<div class="ctl"><span>поворот</span><input type="range" id="pa" min="-90" max="90" step="5" value="30"><b id="pav"></b></div>
+<canvas id="c1p" width="360" height="360"></canvas></details>
+
+<details><summary>Спойлер 3: вироджені випадки</summary>
+<div id="tdeg"></div>
+<p class="note tx">Для центрованої форми це: $d=0$ (точка, пара прямих, подвійна пряма) або $\det A=0$ (пара паралельних прямих чи порожня множина), або $d$ і $\lambda$ усі від'ємні (порожня множина). Слайдерами вище можна «потрапити» у ці випадки: наприклад, $d=0$ або $ac=(q/2)^2$.</p></details>
+</section>
+
+<section id="t2" class="tab"><div class="card">
+<div class="ctl"><select id="kind"><option value="1">Дано рівняння → знайти матрицю A</option><option value="2">Дано матрицю A → записати рівняння</option><option value="3">Визначити тип кривої</option><option value="4">Знайти власні числа й напрями (канонічний базис)</option></select>
+<label><input type="checkbox" id="degon"> вироджені випадки в типах</label></div>
+<div id="task" style="margin:10px 0"></div>
+<button class="btn p" id="chk">Перевірити</button> <button class="btn" id="shw">Показати відповідь</button> <button class="btn" id="nw">Нове завдання</button>
+<span class="note" id="sc" style="margin-left:10px"></span>
+<div id="fb" class="fb"></div><canvas id="tc" width="300" height="300" style="display:none;margin-top:8px"></canvas></div>
+<p class="note tx">Поля приймають числа, дроби (3/2) та √ (наприклад 2√3). Нагадування: $px^2+qxy+ry^2=d\Rightarrow A=\begin{pmatrix}p&q/2\\q/2&r\end{pmatrix}$.</p></section>
+
+<section id="t3" class="tab"><div class="card"><div id="mode"></div>
+<div class="ctl"><button class="btn" id="pv">◀</button><span>Варіант</span><input type="text" id="vn" value="1" style="width:50px"><span>з 20</span><button class="btn" id="nx">▶</button><button class="btn" id="rv">Випадковий</button></div>
+<p class="note">Непарні варіанти — одного типу, парні — іншого (тип не повідомляється).</p>
+<div id="vt"></div></div></section>
+</div>
+<script>
+//MATH_START
+const Z=v=>Math.abs(v)<1e-9;
+const eig=(a,b,c)=>{const m=(a+c)/2,r=Math.hypot((a-c)/2,b);return{l1:m+r,l2:m-r,th:0.5*Math.atan2(2*b,a-c)}};
+const fmt=n=>{const r=Math.round(n*1e4)/1e4;return String(Object.is(r,-0)?0:r).replace('.',',')};
+const fT=n=>fmt(n).replace(',','{,}'),pT=n=>n<0?'('+fT(n)+')':fT(n),sgT=n=>(n<0?'-':'+')+fT(Math.abs(n));
+const TN={ellipse:'еліпс',hyper:'гіпербола',empty:'порожня множина (уявний еліпс)',par:'пара паралельних прямих',point:'точка (початок координат)',lines:'пара прямих, що перетинаються',dline:'подвійна пряма',plane:'вся площина'};
+function classify(a,b,c,d){const{l1,l2}=eig(a,b,c);
+ if(Z(d)){if(Z(l1)&&Z(l2))return'plane';if(Z(l1)||Z(l2))return'dline';return l1*l2>0?'point':'lines'}
+ const s=d>0?1:-1,p=s*l1,q=s*l2;
+ if(Z(p)&&Z(q))return'empty';if(Z(q))return p>0?'par':'empty';if(Z(p))return q>0?'par':'empty';
+ if(p>0&&q>0)return'ellipse';if(p<0&&q<0)return'empty';return'hyper'}
+function conicLines(k1,k2,d,R){const L=[],N=180;
+ if(Z(d)){if(Z(k1)&&Z(k2))return L;if(Z(k2))return[[[0,-3*R],[0,3*R]]];if(Z(k1))return[[[-3*R,0],[3*R,0]]];
+  if(k1*k2>0)return[[[0,0]]];const m=Math.sqrt(-k1/k2);return[[[-3*R,-3*R*m],[3*R,3*R*m]],[[-3*R,3*R*m],[3*R,-3*R*m]]]}
+ const s=d>0?1:-1,p=s*k1,q=s*k2,D=Math.abs(d);
+ if(Z(p)&&Z(q))return L;
+ if(Z(q)){if(p<0)return L;const A=Math.sqrt(D/p);return[[[A,-3*R],[A,3*R]],[[-A,-3*R],[-A,3*R]]]}
+ if(Z(p)){if(q<0)return L;const B=Math.sqrt(D/q);return[[[-3*R,B],[3*R,B]],[[-3*R,-B],[3*R,-B]]]}
+ if(p>0&&q>0){const A=Math.sqrt(D/p),B=Math.sqrt(D/q),e=[];for(let i=0;i<=N;i++){const t=2*Math.PI*i/N;e.push([A*Math.cos(t),B*Math.sin(t)])}return[e]}
+ if(p<0&&q<0)return L;
+ const A=Math.sqrt(D/Math.abs(p)),B=Math.sqrt(D/Math.abs(q)),T=Math.acosh(1+4*R/Math.min(A,B)),x=[[],[]];
+ for(let i=0;i<=N;i++){const t=-T+2*T*i/N,ch=Math.cosh(t),sh=Math.sinh(t);
+  if(p>0){x[0].push([A*ch,B*sh]);x[1].push([-A*ch,B*sh])}else{x[0].push([A*sh,B*ch]);x[1].push([A*sh,-B*ch])}}
+ return x}
+function asymLines(k1,k2,d,R){if(Z(d)||k1*k2>=0||Z(k1)||Z(k2))return[];const m=Math.sqrt(Math.abs(k1/k2));
+ return[[[-3*R,-3*R*m],[3*R,3*R*m]],[[-3*R,3*R*m],[3*R,-3*R*m]]]}
+const mk=(k1,k2,d,th,R,col,dash,sh)=>({lines:conicLines(k1,k2,d,R),asym:asymLines(k1,k2,d,R),th,col,dash,sh});
+function rFor(l1,l2,d){const f=l=>Z(l)?99:Math.sqrt(Math.abs(d/l));const m=Math.max(f(l1),f(l2));let R=(l1*l2>0?1.5:2.5)*m;return Number.isFinite(R)?Math.min(12,Math.max(3,R)):6}
+function parseNum(s){s=String(s).replace(/,/g,'.').replace(/\s/g,'').replace(/−/g,'-');if(!s)return NaN;
+ s=s.replace(/(\d|\))√/g,'$1*√').replace(/√(\d+(\.\d+)?)/g,'Math.sqrt($1)');
+ if(/[^\d+\-*\/().]/.test(s.replace(/Math\.sqrt/g,'')))return NaN;try{const v=Function('return '+s)();return typeof v==='number'?v:NaN}catch(e){return NaN}}
+const E0=[[30,5,1,5],[-30,9,1,9],[45,3,1,3],[-45,5,1,5],[60,7,3,21],[-60,9,1,9],[45,9,1,9],[-45,7,3,21],[30,7,3,21],[-60,5,1,5]];
+const H0=[[30,3,-1,3],[-30,5,-3,15],[45,3,-1,3],[-45,5,-1,5],[60,3,-1,3],[-60,5,-3,15],[45,5,-1,5],[-45,3,-1,3],[30,5,-3,15],[-60,1,-3,3]];
+const V0=E0.flatMap((e,i)=>[e,H0[i]]); // непарні номери — еліпси, парні — гіперболи
+function mkVar([ang,l1,l2,d]){const r=ang*Math.PI/180,C=Math.cos(r),S=Math.sin(r);
+ const a=Math.round((l1*C*C+l2*S*S)*1e6)/1e6,c=Math.round((l1*S*S+l2*C*C)*1e6)/1e6,sg=ang<0?-1:1,w=Math.abs(ang)===45;
+ const q=sg*(l1-l2)*(w?1:Math.sqrt(3)/2),k=Math.abs(l1-l2)/2,lab=w?null:((k===1?'':String(k))+'\\sqrt{3}');
+ return{ang,l1,l2,d,a,c,q,eq:eqStr(a,q,c,d,lab),ell:l2>0}}
+function term(k,v,first,lab){if(Z(k))return'';const m=Math.abs(k),c=lab!=null?lab:((Z(m-1)&&v)?'':fT(m)),body=c+v;return first?(k<0?'-':'')+body:' '+(k<0?'-':'+')+' '+body}
+function eqStr(p,q,r,d,lab){let s='',f=true;for(const[k,v,l]of[[p,'x^2'],[q,'xy',lab],[r,'y^2']]){const t=term(k,v,f,l);if(t){s+=t;f=false}}return(s||'0')+' = '+fT(d)}
+const matT=(a,b,c)=>'\\begin{pmatrix}'+fT(a)+'&'+fT(b)+'\\\\'+fT(b)+'&'+fT(c)+'\\end{pmatrix}';
+const binT=(x,y)=>'\\begin{pmatrix}'+fT(x)+'\\\\'+fT(y)+'\\end{pmatrix}';
+function normT(l1,l2,d){const k1=d/l1,k2=d/l2;return(k1<0?'-':'')+'\\frac{{x^*}^2}{'+fT(Math.abs(k1))+'}'+(k2<0?'-':'+')+'\\frac{{y^*}^2}{'+fT(Math.abs(k2))+'}=1'}
+function tx(h){const R=(t,d)=>{t=t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');try{return katex.renderToString(t,{output:'htmlAndMathml',displayMode:d,throwOnError:false})}catch(e){return t}};
+ return h.replace(/\$\$([\s\S]+?)\$\$/g,(m,t)=>'<div class="dm">'+R(t,true)+'</div>').replace(/\$([^$]+?)\$/g,(m,t)=>R(t,false))}
+//MATH_END
+const $=id=>document.getElementById(id),RND=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[RND(0,a.length-1)];
+const D2R=Math.PI/180,setH=(id,h)=>{$(id).innerHTML=tx(h)};
+document.querySelectorAll('.tx').forEach(e=>e.innerHTML=tx(e.innerHTML));
+function arrow(g,x0,y0,x1,y1,col,dash){g.strokeStyle=g.fillStyle=col;g.setLineDash(dash||[]);g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([]);
+ const an=Math.atan2(y1-y0,x1-x0);g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-9*Math.cos(an-.4),y1-9*Math.sin(an-.4));g.lineTo(x1-9*Math.cos(an+.4),y1-9*Math.sin(an+.4));g.fill()}
+function scene(cv,R,layers,opt={}){const W=cv.width,H=cv.height,S=W/(2*R),g=cv.getContext('2d');g.setLineDash([]);
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ const X=x=>W/2+x*S,Y=y=>H/2-y*S,n=Math.floor(R);g.lineWidth=1;
+ for(let i=-n;i<=n;i++){g.strokeStyle=i?'#e8ebf0':'#8a8f98';g.beginPath();g.moveTo(X(i),0);g.lineTo(X(i),H);g.moveTo(0,Y(i));g.lineTo(W,Y(i));g.stroke()}
+ if(W>=250){const st=R>7?2:1;g.font='11px sans-serif';g.fillStyle='#556';
+  for(let i=-n;i<=n;i++){if(!i||i%st)continue;g.textAlign='center';g.fillText(String(i),X(i),Y(0)+13);g.textAlign='right';g.fillText(String(i),X(0)-4,Y(i)+4)}
+  g.textAlign='right';g.fillText('0',X(0)-4,Y(0)+13);g.font='italic 12px serif';g.textAlign='left';g.fillText('x',W-12,Y(0)-5);g.fillText('y',X(0)+6,12)}
+ g.font='13px sans-serif';g.textAlign='left';
+ for(const L of layers){const cs=Math.cos(L.th),sn=Math.sin(L.th),[sx,sy]=L.sh||[0,0];
+  const P=([u,v])=>[X(u*cs-v*sn+sx),Y(u*sn+v*cs+sy)];
+  for(const[ls,col,dash,lw]of[[L.asym||[],'#9aa5b1',[5,4],1],[L.lines||[],L.col||'#1f4e79',L.dash||[],2.5]]){g.strokeStyle=g.fillStyle=col;g.setLineDash(dash);g.lineWidth=lw;
+   for(const pl of ls){if(pl.length===1){const[x,y]=P(pl[0]);g.beginPath();g.arc(x,y,4,0,7);g.fill();continue}
+    g.beginPath();pl.forEach((p,i)=>{const[x,y]=P(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}}g.setLineDash([])}
+ for(const b of opt.basis||[]){const L=1.4;arrow(g,X(0),Y(0),X(L*Math.cos(b.th)),Y(L*Math.sin(b.th)),b.col,b.dash);g.fillStyle=b.col;g.fillText(b.label,X(1.55*Math.cos(b.th))+4,Y(1.55*Math.sin(b.th))-4)}}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id===b.dataset.t))});
+
+/* ===== Вкладка 1 ===== */
+const S1={a:5,q:4,c:2,d:6};
+const SL=[['a','$a$ — коеф. при $x^2$',-8,8,.5],['q','$q=2b$ — коеф. при $xy$',-10,10,1],['c','$c$ — коеф. при $y^2$',-8,8,.5],['d','$d$ — права частина',-12,12,1]];
+setH('sl',SL.map(([k,t,mn,mx,st])=>`<div class="ctl"><span style="width:190px">${t}</span><input type="range" id="s_${k}" min="${mn}" max="${mx}" step="${st}" value="${S1[k]}"><b id="v_${k}"></b></div>`).join(''));
+SL.forEach(([k])=>$('s_'+k).oninput=e=>{S1[k]=+e.target.value;render1()});
+['phi','x0','y0','pp','pa'].forEach(k=>$(k).oninput=render1);
+function comment(ty,l1,l2,d){const A=l=>fT(Math.sqrt(Math.abs(d/l)));
+ return{ellipse:`$\\lambda_1,\\lambda_2$ мають той самий знак, що й $d$ ⇒ <b>еліпс</b>. Півосі: $${A(l1)}$ вздовж $e_1^*$ та $${A(l2)}$ вздовж $e_2^*$ (півось $=\\sqrt{d/\\lambda}$: чим більше $\\lambda$, тим коротша піввісь).`,
+ hyper:`$\\lambda_1,\\lambda_2$ різних знаків ⇒ <b>гіпербола</b>. Дійсна піввісь — уздовж власного вектора, чиє $\\lambda$ має знак $d$; уявна — уздовж іншого. Асимптоти (сірі пунктири): $\\lambda_1{x^*}^2+\\lambda_2{y^*}^2=0$.`,
+ empty:`Права частина й обидва $\\lambda$ мають «неправильні» знаки (або $\\det A=0$ з невдалим знаком $d$) ⇒ дійсних розв'язків немає: <b>порожня множина</b> (уявний еліпс). Вироджений випадок.`,
+ par:`Одне власне число $=0$ ($\\det A=0$): крива вироджується в <b>пару паралельних прямих</b> вздовж нульового власного вектора. Вироджений випадок.`,
+ point:`$d=0$ і $\\lambda_1\\lambda_2>0$ ⇒ єдиний розв'язок $(0,0)$: <b>точка</b>. Вироджений випадок.`,
+ lines:`$d=0$ і $\\lambda_1\\lambda_2<0$ ⇒ <b>пара прямих</b>, що перетинаються (це асимптоти гіперболи). Вироджений випадок.`,
+ dline:`$d=0$ і одне $\\lambda=0$ ⇒ <b>подвійна пряма</b>.`,plane:`Усі коефіцієнти нульові.`}[ty]}
+function evInfo(l,a,b){const w=Z(b)?(Z(l-a)?[1,0]:[0,1]):[b,l-a],N=w[0]*w[0]+w[1]*w[1],n=Math.sqrt(N);return{w,N,u:[w[0]/n,w[1]/n]}}
+function render1(){const{a,q,c,d}=S1,b=q/2,{l1,l2,th}=eig(a,b,c),ty=classify(a,b,c,d),deg=th/D2R;
+ SL.forEach(([k])=>$('v_'+k).textContent=fmt(S1[k]));
+ const det=a*c-b*b,tr=a+c,Dsc=tr*tr-4*det,nondeg=ty==='ellipse'||ty==='hyper',cs=Math.cos(th),sn=Math.sin(th);
+ const v1=evInfo(l1,a,b),v2=evInfo(l2,a,b),s1=(v1.u[0]*cs+v1.u[1]*sn)<0?-1:1,sg1=s1<0?'-':'';
+ const u2=[-sn,cs],dot=cs*u2[0]+sn*u2[1];
+ const ev4=Z(b)?`<p>Тут $b=0$: матриця вже діагональна, власні вектори — координатні осі: $e_1^*=${binT(cs,sn)}$, $e_2^*=${binT(-sn,cs)}$.</p>`:
+ `<p>Власний вектор для $\\lambda$ — ненульовий розв'язок $(A-\\lambda I)v=0$. Матриця $A-\\lambda I$ вироджена (бо $\\lambda$ — корінь характеристичного рівняння), тому рівняння системи пропорційні й залишаємо одне.</p>
+ <p><b>Для $\\lambda_1=${fT(l1)}$:</b></p>$$\\begin{pmatrix}${fT(a-l1)}&${fT(b)}\\\\${fT(b)}&${fT(c-l1)}\\end{pmatrix}\\begin{pmatrix}x\\\\y\\end{pmatrix}=\\begin{pmatrix}0\\\\0\\end{pmatrix}\\ \\Rightarrow\\ ${fT(a-l1)}x${sgT(b)}y=0$$
+ <p>Із $(a-\\lambda)x+by=0$ беремо $x=b,\\ y=\\lambda-a$ (підставте: $(a-\\lambda)b+b(\\lambda-a)=0$):</p>$$v_1=\\begin{pmatrix}b\\\\\\lambda_1-a\\end{pmatrix}=${binT(v1.w[0],v1.w[1])}$$
+ <p>Нормуємо — ділимо на довжину, щоб $\\|e\\|=1$:</p>$$\\|v_1\\|=\\sqrt{${pT(v1.w[0])}^2+${pT(v1.w[1])}^2}=\\sqrt{${fT(v1.N)}}\\approx${fT(Math.sqrt(v1.N))},\\qquad e_1^*=${sg1}\\frac{v_1}{\\|v_1\\|}=\\frac{${sg1||''}1}{\\sqrt{${fT(v1.N)}}}${binT(v1.w[0],v1.w[1])}\\approx${binT(cs,sn)}$$
+ <p class="note">Знак вектора довільний (і $v$, і $-v$ — власні); обираємо так, щоб $\\cos\\theta>0$.</p>
+ <p><b>Для $\\lambda_2=${fT(l2)}$:</b> аналогічно $v_2=${binT(v2.w[0],v2.w[1])}$, $\\|v_2\\|=\\sqrt{${fT(v2.N)}}$, і нормований вектор (знак — за правилом правого базису)</p>$$e_2^*\\approx${binT(u2[0],u2[1])}$$
+ <p>Перевірка ортогональності: $e_1^*\\cdot e_2^*=${fT(cs)}\\cdot${pT(u2[0])}+${fT(sn)}\\cdot${pT(u2[1])}=${fT(dot)}$ — власні вектори симетричної матриці з різними $\\lambda$ завжди ортогональні.</p>`;
+ const rot=`<p>$e_1^*$ — одиничний вектор, тому його координати — це косинус і синус його кута $\\theta$ з віссю $Ox$: $e_1^*=(\\cos\\theta,\\sin\\theta)$. Вектор $e_2^*\\perp e_1^*$ одиничний, це $e_1^*$, повернутий на $+90^\\circ$: $(\\cos(\\theta+90^\\circ),\\sin(\\theta+90^\\circ))=(-\\sin\\theta,\\cos\\theta)$. Складаємо їх у стовпці:</p>
+ $$P=\\begin{pmatrix}e_1^*&e_2^*\\end{pmatrix}=\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\\\sin\\theta&\\cos\\theta\\end{pmatrix}=\\begin{pmatrix}${fT(cs)}&${fT(-sn)}\\\\${fT(sn)}&${fT(cs)}\\end{pmatrix},\\quad\\theta\\approx${fT(deg)}^\\circ$$
+ <p>Це <b>матриця повороту</b> на кут $\\theta$: її стовпці — образи $e_x,e_y$, $P^TP=I$, $\\det P=1$, $P^{-1}=P^T$. Зв'язок координат: $x=x^*\\cos\\theta-y^*\\sin\\theta,\\ y=x^*\\sin\\theta+y^*\\cos\\theta$. Кут можна знайти й напряму: $\\tan2\\theta=\\dfrac{2b}{a-c}=\\dfrac{${fT(q)}}{${fT(a-c)}}$. (Якщо взяти $e_2^*$ з протилежним знаком, $\\det P=-1$ — це відображення, а не поворот; крива та сама.)</p>`;
+ setH('steps',`<div class="step"><h3>Крок 1. Рівняння</h3>$$${eqStr(a,q,c,d)}$$<p>Лінійних членів немає — центр у початку координат, застосовуємо метод головних осей.</p></div>
+<div class="step"><h3>Крок 2. Матриця квадратичної форми</h3>$$\\mathbf{x}^TA\\mathbf{x}=d,\\qquad A=${matT(a,b,c)}$$<p>Діагональ — коефіцієнти при $x^2,y^2$; поза діагоналлю — <i>половина</i> коефіцієнта при $xy$: $b=q/2=${fT(b)}$. Матриця $A$ симетрична.</p></div>
+<div class="step"><h3>Крок 3. Власні числа</h3>$$\\det(A-\\lambda I)=\\lambda^2${sgT(-tr)}\\lambda${sgT(det)}=0,\\qquad\\lambda_{1,2}=\\frac{${fT(tr)}\\pm\\sqrt{${fT(Dsc)}}}{2}$$$$\\lambda_1=${fT(l1)},\\quad\\lambda_2=${fT(l2)}$$<p>Перевірка: $\\lambda_1+\\lambda_2=${fT(l1+l2)}=\\operatorname{tr}A$, $\\lambda_1\\lambda_2=${fT(l1*l2)}=\\det A$. Для симетричної матриці дискримінант $(a-c)^2+4b^2\\ge0$, тому $\\lambda$ завжди дійсні.</p></div>
+<div class="step"><h3>Крок 4. Власні вектори та їх нормування</h3>${ev4}</div>
+<div class="step"><h3>Крок 5. Чому матриця переходу — матриця повороту</h3>${rot}</div>
+<div class="step"><h3>Крок 6. Канонічне рівняння</h3><p><b>Що маємо:</b> рівняння $${eqStr(a,q,c,d)}$, або у матричному вигляді $\\mathbf{x}^TA\\mathbf{x}=d$ з $A=${matT(a,b,c)}$. Мета — позбутися доданка $xy$, перейшовши у координати $(x^*,y^*)$, осі яких збігаються з власними векторами.</p><p><b>1. Які формули підставляємо.</b> З кроку 5 маємо матрицю повороту $P$ (її стовпці — власні вектори $e_1^*,e_2^*$):</p>$$P=\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\\\sin\\theta&\\cos\\theta\\end{pmatrix}=\\begin{pmatrix}${fT(cs)}&${fT(-sn)}\\\\${fT(sn)}&${fT(cs)}\\end{pmatrix},\\qquad \\theta\\approx${fT(deg)}^\\circ$$<p>Зв'язок координат $\\mathbf{x}=P\\mathbf{x}^*$ покоординатно:</p>$$x=\\cos\\theta\\cdot x^*-\\sin\\theta\\cdot y^*=${fT(cs)}\\,x^*${sgT(-sn)}\\,y^*,\\qquad y=\\sin\\theta\\cdot x^*+\\cos\\theta\\cdot y^*=${fT(sn)}\\,x^*${sgT(cs)}\\,y^*$$<p><b>Саме ці два вирази підставляємо</b> у рівняння $ax^2+qxy+cy^2=d$ замість $x$ та $y$.</p><p><b>2. Підстановка у матричному вигляді.</b> У рівнянні $\\mathbf{x}^TA\\mathbf{x}=d$ кожне $\\mathbf{x}$ міняємо на $P\\mathbf{x}^*$:</p>$$(P\\mathbf{x}^*)^T A (P\\mathbf{x}^*)=d\\ \\Longleftrightarrow\\ \\mathbf{x}^{*T}(P^TAP)\\mathbf{x}^*=d$$<p>(скоритувалися тим, що $(P\\mathbf{x}^*)^T=\\mathbf{x}^{*T}P^T$). У лівій частині з'явилася нова матриця $P^TAP$ — це та сама квадратична форма, але в нових координатах. Її й треба обчислити.</p><p><b>3. Чому $P^TAP$ діагональна і чому $xy$ зникає.</b> Стовпці $P$ — власні вектори, тому $Ae_1^*=\\lambda_1 e_1^*$, $Ae_2^*=\\lambda_2 e_2^*$. У матричному вигляді: $AP=P\\begin{pmatrix}\\lambda_1&0\\\\0&\\lambda_2\\end{pmatrix}$. Оскільки $P$ ортогональна ($P^{-1}=P^T$), множення зліва на $P^T$ дає:</p>$$P^TAP=\\begin{pmatrix}\\lambda_1&0\\\\0&\\lambda_2\\end{pmatrix}$$<p>Поза діагоналлю — нулі, отже доданок $x^*y^*$ не утворюється; лишається лише сума $\\lambda_1{x^*}^2+\\lambda_2{y^*}^2$.</p><p><b>4. Готове канонічне рівняння.</b></p>$$\\mathbf{x}^{*T}\\begin{pmatrix}\\lambda_1&0\\\\0&\\lambda_2\\end{pmatrix}\\mathbf{x}^*=d\\ \\Longleftrightarrow\\ ${fT(l1)}{x^*}^2${sgT(l2)}{y^*}^2=${fT(d)}$$${nondeg?`<p><b>5. Стандартний вигляд</b> (ділимо обидві частини на $d=${fT(d)}$, щоб справа стала одиниця):</p>$$${normT(l1,l2,d)}$$<p>де $a^{*2}=\\left|\\dfrac{d}{\\lambda_1}\\right|=${fT(Math.abs(d/l1))}$, $\\ b^{*2}=\\left|\\dfrac{d}{\\lambda_2}\\right|=${fT(Math.abs(d/l2))}$.${l1*l2<0?' У гіперболи піввісь, де $\\lambda$ збігається за знаком з $d$, — дійсна; інша — уявна.':''}</p>`:''}</div>
+<div class="step"><h3>Крок 7. Тип кривої</h3><p><b class="k">${TN[ty]}</b></p><p>${comment(ty,l1,l2,d)}</p></div>`);
+ let pd=+$('phi').value,sn_=false;for(let k=-2;k<=2;k++){const tt=deg+90*k;if(Math.abs(pd-tt)<=2){pd=tt;sn_=true}}
+ const R=nondeg?rFor(l1,l2,d):5,ph=pd*D2R;
+ scene($('c1'),R,[mk(l1,l2,d,th,R)],{basis:[{th,col:'#b03a2e',label:'e₁*'},{th:th+Math.PI/2,col:'#b03a2e',label:'e₂*'},{th:ph,col:'#2e7d4f',label:'x′',dash:[4,3]},{th:ph+Math.PI/2,col:'#2e7d4f',label:'y′',dash:[4,3]}]});
+ const s2=Math.sin(2*ph),c2=Math.cos(2*ph),cross=(c-a)*s2+q*c2,ap=(a+c)/2+(a-c)/2*c2+b*s2,cp=(a+c)/2-(a-c)/2*c2-b*s2,z=Math.abs(cross)<1e-9;
+ $('phiv').textContent=fmt(pd)+'°'+(sn_?' ✓':'');
+ setH('phiinfo',`$${fT(ap)}x'^2${z?'\\textcolor{#b03a2e}{+0\\cdot x\'y\'}':sgT(cross)+'x\'y\''}${sgT(cp)}y'^2=${fT(d)}$`);
+ const x0=+$('x0').value,y0=+$('y0').value;$('x0v').textContent=fmt(x0);$('y0v').textContent=fmt(y0);
+ const lx=-(2*a*x0+q*y0),ly=-(q*x0+2*c*y0),k0=a*x0*x0+q*x0*y0+c*y0*y0-d;
+ setH('shEq',`$${eqStr(a,q,c,0).replace(' = 0','')}${lx?sgT(lx)+'x':''}${ly?sgT(ly)+'y':''}${k0?sgT(k0):''}=0$ <span class="note">(центр у $(${fT(x0)};${fT(y0)})$)</span>`);
+ scene($('c1s'),R,[mk(l1,l2,d,th,R,'#1f4e79',[],[x0,y0])]);
+ const pp=+$('pp').value,pa=+$('pa').value;$('ppv').textContent=fmt(pp);$('pav').textContent=pa+'°';
+ const par=[];for(let i=-60;i<=60;i++){const y=i/12;par.push([y*y/(2*pp),y])}
+ scene($('c1p'),5,[{lines:[par],th:pa*D2R,col:'#1f4e79'}],{basis:[{th:pa*D2R,col:'#b03a2e',label:'x*'},{th:pa*D2R+Math.PI/2,col:'#b03a2e',label:'y*'}]})}
+$('tophi').onclick=()=>{const{a,q,c}=S1;$('phi').value=Math.round(eig(a,q/2,c).th/D2R);render1()};
+function miniTable(id,rows){setH(id,`<table class="t"><tr><th>Крива</th><th>Канонічне рівняння</th><th>Умова</th><th></th></tr>${rows.map((r,i)=>`<tr><td>${r[0]}</td><td>$${r[1]}$</td><td>${r[2]}</td><td><canvas id="${id}${i}" width="110" height="110"></canvas></td></tr>`).join('')}</table>`);
+ rows.forEach((r,i)=>scene($(id+i),3,[mk(r[3],r[4],r[5],0,3)]))}
+const CE='\\frac{{x^*}^2}{a^2}';
+miniTable('tmain',[['Еліпс',CE+'+\\frac{{y^*}^2}{b^2}=1','$\\lambda_1,\\lambda_2>0,\\ d>0$ ($a=\\sqrt{d/\\lambda_1}$)',.25,1,1],['Гіпербола',CE+'-\\frac{{y^*}^2}{b^2}=1','$\\lambda_1\\lambda_2<0$',.25,-.5,1],['Гіпербола (спряжена)','-'+CE+'+\\frac{{y^*}^2}{b^2}=1','$\\lambda_1\\lambda_2<0$, $d$ протилежного знаку',.25,-1,-1]]);
+miniTable('tdeg',[['Порожня множина (уявний еліпс)',CE+'+\\frac{{y^*}^2}{b^2}=-1','$\\lambda_1,\\lambda_2>0,\\ d<0$',.25,1,-1],['Точка',CE+'+\\frac{{y^*}^2}{b^2}=0','$\\lambda_1\\lambda_2>0,\\ d=0$',.25,1,0],['Пара прямих, що перетинаються',CE+'-\\frac{{y^*}^2}{b^2}=0','$\\lambda_1\\lambda_2<0,\\ d=0$',.25,-1,0],['Пара паралельних прямих','{x^*}^2=a^2','$\\lambda_2=0,\\ \\lambda_1d>0$',1,0,1.5],['Порожня множина','{x^*}^2=-a^2','$\\lambda_2=0,\\ \\lambda_1d<0$',1,0,-1],['Подвійна пряма','{x^*}^2=0','$\\lambda_2=0,\\ d=0$',1,0,0]]);
+
+/* ===== Вкладка 2 ===== */
+let T=null,sc={ok:0,n:0};
+const inp=id=>`<input type="text" id="${id}" autocomplete="off">`;
+function genRat(){for(;;){const a=RND(-6,6),b=RND(-5,5),c=RND(-6,6);if(!b)continue;const s2=(a-c)**2+4*b*b,s=Math.round(Math.sqrt(s2));if(s*s===s2)return[a,b,c]}}
+function genType(){const deg=$('degon').checked,r=Math.random();
+ for(;;){const a=RND(-7,7),q=RND(-9,9),c=RND(-7,7),d=pick([1,2,3,4,6,9,-1,-2,-4,-6,-9]),b=q/2;if(!a||!q||!c)continue;const ty=classify(a,b,c,d);
+  if(deg&&r<.25){const m=RND(1,3),p=RND(1,3),s=RND(1,2)*pick([1,-1]),v=pick([0,pick([1,4,9,-4])]);return[s*m*m,2*s*m*p,s*p*p,v]}
+  if(r<.5&&ty==='ellipse')return[a,q,c,d];if(r>=.5&&ty==='hyper')return[a,q,c,d]}}
+function newTask(){const k=+$('kind').value;let h='';$('fb').className='fb';$('tc').style.display='none';
+ if(k===1){const p=RND(-7,7)||2,q=RND(-9,9)||3,r=RND(-7,7)||-3,d=pick([1,2,4,6,9]);T={k,p,q,r,d};
+  h=`<p>Дано криву: $$${eqStr(p,q,r,d)}$$</p><p>Запишіть матрицю $A$ квадратичної форми ($\\mathbf{x}^TA\\mathbf{x}=${d}$):</p><table class="m"><tr><td>${inp('m11')}<td>${inp('m12')}<tr><td>${inp('m21')}<td>${inp('m22')}</table>`}
+ if(k===2){const a=RND(-7,7)||3,b=RND(-4,4)||2,c=RND(-7,7)||-2,d=pick([1,2,4,6,9]);T={k,a,b,c,d};
+  h=`<p>Дано $A=${matT(a,b,c)}$ і $d=${d}$. Запишіть рівняння кривої $\\mathbf{x}^TA\\mathbf{x}=d$ у вигляді $px^2+qxy+ry^2=d$:</p><p>$p=$ ${inp('p')} &nbsp; $q=$ ${inp('q')} &nbsp; $r=$ ${inp('r')}</p>`}
+ if(k===3){const[p,q,r,d]=genType();T={k,p,q,r,d};const asM=Math.random()<.4&&q%2===0;
+  h=`<p>Визначте тип кривої: ${asM?`$\\mathbf{x}^TA\\mathbf{x}=${d},\\ A=${matT(p,q/2,r)}$`:`$$${eqStr(p,q,r,d)}$$`}</p><p><select id="ans"><option value="">— оберіть —</option><option value="ellipse">еліпс</option><option value="hyper">гіпербола</option><option value="deg">вироджений випадок (порожня множина, точка, прямі)</option></select></p><p class="note">Підказка: знак $\\det A=ac-b^2$ ($>0$ — $\\lambda$ одного знаку; $<0$ — різних) і знак $d$.</p>`}
+ if(k===4){const[a,b,c]=genRat(),d=pick([1,2,4,6,9]);T={k,a,b,c,d};
+  h=`<p>Дано криву: $$${eqStr(a,2*b,c,d)}$$ Знайдіть власні числа та власні напрями (вектори канонічного базису; можна без нормування, напр. (2; 1)).</p>
+  <p>$\\lambda_1=$ ${inp('l1')} &nbsp; $e_1^*=($ ${inp('x1')} ; ${inp('y1')} $)$</p><p>$\\lambda_2=$ ${inp('l2')} &nbsp; $e_2^*=($ ${inp('x2')} ; ${inp('y2')} $)$</p>`}
+ setH('task',h)}
+const g=id=>parseNum($(id).value);
+function ans(){const t=T;if(t.k===1)return`$A=${matT(t.p,t.q/2,t.r)}$ — коефіцієнт при $xy$ ділиться навпіл.`;
+ if(t.k===2)return`$${eqStr(t.a,2*t.b,t.c,t.d)}$ ($q=2\\cdot${pT(t.b)}=${fT(2*t.b)}$).`;
+ if(t.k===3){const b=t.q/2,ty=classify(t.p,b,t.r,t.d),e=eig(t.p,b,t.r);return`$\\det A=${fT(t.p*t.r-b*b)}$; $\\lambda_1=${fT(e.l1)}$, $\\lambda_2=${fT(e.l2)}$, $d=${fT(t.d)}$ ⇒ ${TN[ty]}.`}
+ const e=eig(t.a,t.b,t.c),v=l=>Z(t.b)?(Z(l-t.a)?[1,0]:[0,1]):[t.b,l-t.a],w1=v(e.l1),w2=v(e.l2);
+ return`$\\lambda_1=${fT(e.l1)},\\ e_1^*\\parallel${binT(w1[0],w1[1])}$; $\\lambda_2=${fT(e.l2)},\\ e_2^*\\parallel${binT(w2[0],w2[1])}$. Канонічно: $${fT(e.l1)}{x^*}^2${sgT(e.l2)}{y^*}^2=${fT(t.d)}$.`}
+function fb(cls,m){$('fb').className='fb '+cls;$('fb').innerHTML=tx(m)}
+function draw2(){const t=T;if(t.k<3)return;const[a,b,c]=t.k===3?[t.p,t.q/2,t.r]:[t.a,t.b,t.c],e=eig(a,b,c),ty=classify(a,b,c,t.d),R=(ty==='ellipse'||ty==='hyper')?rFor(e.l1,e.l2,t.d):5;$('tc').style.display='block';
+ scene($('tc'),R,[mk(e.l1,e.l2,t.d,e.th,R)],{basis:[{th:e.th,col:'#b03a2e',label:'e₁*'},{th:e.th+Math.PI/2,col:'#b03a2e',label:'e₂*'}]})}
+function check(){const t=T;let ok=false,miss='';
+ if(t.k===1){ok=Math.abs(g('m11')-t.p)<1e-6&&Math.abs(g('m12')-t.q/2)<1e-6&&Math.abs(g('m21')-t.q/2)<1e-6&&Math.abs(g('m22')-t.r)<1e-6;miss='Частіше за все помиляються на недіагональних елементах: це $q/2$, а не $q$.'}
+ if(t.k===2){ok=Math.abs(g('p')-t.a)<1e-6&&Math.abs(g('q')-2*t.b)<1e-6&&Math.abs(g('r')-t.c)<1e-6;miss='Пам\'ятайте: коефіцієнт при $xy$ дорівнює $2a_{12}$.'}
+ if(t.k===3){const v=$('ans').value;if(!v)return fb('in','Оберіть варіант відповіді.');const ty=classify(t.p,t.q/2,t.r,t.d);ok=v===(ty==='ellipse'||ty==='hyper'?ty:'deg');miss='Знайдіть $\\det A$ та знак $d$; для еліпса $A$ додатно визначена (при $d>0$).'}
+ if(t.k===4){const e=eig(t.a,t.b,t.c),L=[e.l1,e.l2],W=[[Math.cos(e.th),Math.sin(e.th)],[-Math.sin(e.th),Math.cos(e.th)]],used=new Set();ok=true;
+  for(const i of[1,2]){const lu=g('l'+i),vx=g('x'+i),vy=g('y'+i);const j=L.findIndex((l,jj)=>Math.abs(l-lu)<1e-3&&!used.has(jj));
+   if(j<0||!(Math.hypot(vx,vy)>0)){ok=false;continue}used.add(j);if(Math.abs(vx*W[j][1]-vy*W[j][0])>1e-3*Math.hypot(vx,vy))ok=false}
+  miss='Перевірте: $\\lambda^2-\\operatorname{tr}A\\cdot\\lambda+\\det A=0$ і $(A-\\lambda I)v=0$; вектор має відповідати саме «своєму» $\\lambda$.'}
+ sc.n++;if(ok)sc.ok++;$('sc').textContent=`Рахунок: ${sc.ok} / ${sc.n}`;
+ fb(ok?'ok':'bad',ok?'✔ Правильно.<br>'+ans():'✘ Неправильно. '+miss);draw2()}
+$('kind').onchange=newTask;$('nw').onclick=newTask;$('chk').onclick=check;$('degon').onchange=newTask;
+$('shw').onclick=()=>{fb('in','<b>Відповідь:</b> '+ans());draw2()};
+
+/* ===== Вкладка 3 (студент / викладач) ===== */
+let cur=0;const isT=()=>location.hash==='#teacher';
+function r3(){const v=mkVar(V0[cur]),e=eig(v.a,v.q/2,v.c),th=isT();$('vn').value=cur+1;
+ setH('mode',th?'<div class="teach"><b>Версія викладача</b>: показано тип кривої та розв\'язок. Студентам — посилання без <code>#teacher</code>.</div>':'');
+ setH('vt',`<p>Криву задано рівнянням: $$${v.eq}$$</p>${th?`<p class="note">Тип: <b>${v.ell?'еліпс':'гіпербола'}</b>, $\\lambda_1=${v.l1},\\ \\lambda_2=${v.l2}$, $\\theta=${v.ang}^\\circ$.</p>`:''}
+ <p>Знайдіть канонічний базис ($e_1^*,e_2^*$) та рівняння кривої в ньому (координати позначайте $x^*,y^*$). Побудуйте криву й перевірте результат у Desmos або GeoGebra.</p>
+ <div class="row"><div class="col"><p>Кут $e_1^*$ до осі $Ox$: $\\varphi=$ ${inp('ph')} $^\\circ$<br>Рівняння: ${inp('al')} $\\cdot{x^*}^2+$ ${inp('be')} $\\cdot{y^*}^2=${fT(v.d)}$</p>
+ <p class="note">Підказка: $e_2^*$ — це $e_1^*$, повернений на $+90^\\circ$. Коефіцієнти $\\alpha,\\beta$ — значення квадратичної форми на $e_1^*,e_2^*$.</p>
+ <button class="btn p" id="c3">Перевірити й побудувати</button> ${th?'<button class="btn" id="s3">Розв\'язок</button> ':''}<button class="btn" id="d3">Рівняння для Desmos</button>
+ <div id="fb3" class="fb"></div></div><div class="col"><canvas id="c3c" width="420" height="420"></canvas></div></div>`);
+ const R=rFor(v.l1,v.l2,v.d);scene($('c3c'),R,th?[origLayer(v,R)]:[]);
+ $('c3').onclick=()=>chk3(v,R,th);if(th)$('s3').onclick=()=>sol3(v,R);
+ $('d3').onclick=()=>{const s=v.a+'x^2+'+(Math.round(v.q*1e6)/1e6)+'xy+'+v.c+'y^2='+v.d;fb3('in','Вставте у Desmos: <code>'+s+'</code>');navigator.clipboard&&navigator.clipboard.writeText(s).catch(()=>{})}}
+function fb3(c,m){$('fb3').className='fb '+c;$('fb3').innerHTML=tx(m)}
+function origLayer(v,R){const e=eig(v.a,v.q/2,v.c);return mk(v.l1,v.l2,v.d,e.th,R,'#1f4e79')}
+function chk3(v,R,th){const ph=g('ph')*D2R,al=g('al'),be=g('be');if([ph,al,be].some(isNaN))return fb3('in','Заповніть усі три поля ($\\varphi$, $\\alpha$, $\\beta$).');
+ const C=Math.cos(ph),S=Math.sin(ph),Q=(x,y)=>v.a*x*x+v.q*x*y+v.c*y*y,cr=(v.c-v.a)*Math.sin(2*ph)+v.q*Math.cos(2*ph);
+ const okDir=Math.abs(cr)<2e-2,okA=Math.abs(Q(C,S)-al)<2e-2,okB=Math.abs(Q(-S,C)-be)<2e-2,mine=mk(al,be,v.d,ph,R,'#b03a2e',[7,5]);
+ scene($('c3c'),R,th?[origLayer(v,R),mine]:[mine],{basis:[{th:ph,col:'#b03a2e',label:'e₁*'},{th:ph+Math.PI/2,col:'#b03a2e',label:'e₂*'}]});
+ if(okDir&&okA&&okB)fb3('ok','✔ Базис і рівняння правильні.'+(th?' Червона пунктирна крива збігається із синьою.':''));
+ else fb3('bad','✘ '+(!okDir?'Вектор $e_1^*$ не є власним напрямом: у новому базисі лишається член $x^*y^*$. ':'')+(okDir&&!(okA&&okB)?'Напрям власний, але $\\alpha$ або $\\beta$ не збігаються зі значеннями форми на $e_1^*$, $e_2^*$. ':'')+'Червона пунктирна крива на графіку — ваша відповідь.')}
+function sol3(v,R){const e=eig(v.a,v.q/2,v.c);
+ scene($('c3c'),R,[origLayer(v,R)],{basis:[{th:e.th,col:'#b03a2e',label:'e₁*'},{th:e.th+Math.PI/2,col:'#b03a2e',label:'e₂*'}]});
+ fb3('in',`<b>Розв'язок.</b> $\\lambda_1=${fT(e.l1)}$, $\\lambda_2=${fT(e.l2)}$; $\\varphi=${fT(e.th/D2R)}^\\circ$ ($e_1^*=(\\cos\\varphi;\\sin\\varphi)$, $e_2^*=(-\\sin\\varphi;\\cos\\varphi)$).$$${fT(e.l1)}{x^*}^2${sgT(e.l2)}{y^*}^2=${fT(v.d)}\\iff ${normT(e.l1,e.l2,v.d)}$$— <b>${TN[classify(v.a,v.q/2,v.c,v.d)]}</b>.<br><span class="note">Допустимі й інші базиси: поміняти порядок ($\\varphi+90^\\circ$, $\\alpha\\leftrightarrow\\beta$) або змінити напрям вектора.</span>`)}
+const go=n=>{cur=(n+20)%20;r3()};
+$('pv').onclick=()=>go(cur-1);$('nx').onclick=()=>go(cur+1);$('rv').onclick=()=>go(RND(0,19));
+$('vn').onchange=()=>{const n=parseInt($('vn').value);go(n>=1&&n<=20?n-1:cur)};
+window.addEventListener('hashchange',r3);
+render1();newTask();r3();
+</script></body></html>
