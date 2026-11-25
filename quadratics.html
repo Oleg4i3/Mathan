@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Симулятор поверхонь 2-го порядку — Three.js</title>
+
+  <!-- KaTeX for LaTeX formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+  <!-- Three.js r128 + OrbitControls (UMD, works both over http(s) and file://) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #eef2f6;
+      --bg-panel: rgba(255, 255, 255, 0.92);
+      --bg-card: #f8fafc;
+      --border: rgba(15, 23, 42, 0.11);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --success: #059669;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 13px;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 300px 1fr 330px;
+      width: 100%;
+      height: 100vh;
+    }
+
+    /* Sidebars */
+    .sidebar {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 10;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.04);
+    }
+
+    .sidebar.right {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+
+    .sidebar-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      background: #ffffff;
+    }
+
+    .sidebar-header h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.1px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sidebar-header p {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 24px;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: rgba(15, 23, 42, 0.18);
+      border-radius: 3px;
+    }
+
+    .group-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 14px 0 7px;
+      padding-left: 2px;
+    }
+    .group-title:first-child { margin-top: 2px; }
+
+    /* Preset buttons */
+    .preset-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 10px;
+      margin-bottom: 5px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .preset-btn:hover {
+      border-color: rgba(2, 132, 199, 0.45);
+      background: #f0f9ff;
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: #e0f2fe;
+      color: #0c4a6e;
+      font-weight: 600;
+      box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.25);
+    }
+
+    .preset-btn.custom-btn {
+      background: linear-gradient(135deg, #e0f2fe, #e0e7ff);
+      border-color: rgba(79, 70, 229, 0.35);
+      color: #1e1b4b;
+      font-weight: 600;
+    }
+
+    .preset-btn.custom-btn.active {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.35);
+    }
+
+    .preset-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-muted);
+      flex-shrink: 0;
+      font-weight: 500;
+    }
+    .preset-tag.deg {
+      background: rgba(217, 119, 6, 0.12);
+      color: #b45309;
+    }
+
+    /* Viewport */
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 38%, #ffffff 0%, #e2e8f0 85%);
+    }
+
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top LaTeX HUD */
+    .formula-hud {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100% - 36px);
+      min-width: 340px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 18px 12px;
+      text-align: center;
+      pointer-events: auto;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.09);
+      z-index: 5;
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .hud-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid rgba(2, 132, 199, 0.25);
+    }
+    .badge.warn {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: rgba(217, 119, 6, 0.3);
+    }
+    .badge.empty {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: rgba(220, 38, 38, 0.3);
+    }
+
+    .latex-main {
+      font-size: 16px;
+      padding: 4px 0;
+      overflow-x: auto;
+      white-space: nowrap;
+      color: #0f172a;
+    }
+
+    .latex-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .status-note {
+      margin-top: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #b45309;
+    }
+
+    /* Bottom HUD controls */
+    .bottom-hud {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 10px;
+      pointer-events: auto;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .hud-btn {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .hud-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #f0f9ff;
+    }
+    .hud-btn.active {
+      background: #e0f2fe;
+      border-color: var(--accent);
+      color: #0369a1;
+      font-weight: 600;
+    }
+
+    /* Right panel sliders */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .slider-row {
+      margin-bottom: 10px;
+    }
+    .slider-row:last-child { margin-bottom: 0; }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+
+    .slider-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slider-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .num-input {
+      width: 62px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--text-main);
+      border-radius: 5px;
+      padding: 2px 5px;
+      font-size: 12px;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .num-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .zero-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--text-muted);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+    .zero-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+      background: #f0f9ff;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(2, 132, 199, 0.35);
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-top: 4px;
+    }
+    .action-btn:hover {
+      background: #bae6fd;
+    }
+    .action-btn.secondary {
+      border-color: #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+    .action-btn.secondary:hover {
+      border-color: var(--accent);
+      background: #f0f9ff;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .info-box {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .clip-warning {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: #fef3c7;
+      border: 1px solid rgba(217, 119, 6, 0.3);
+      color: #92400e;
+      font-size: 11px;
+      display: none;
+    }
+
+    .axis-legend {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 0 4px;
+      font-weight: 500;
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    @media (max-width: 1080px) {
+      .app {
+        grid-template-columns: 240px 1fr 270px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- LEFT SIDEBAR: PRESETS -->
+  <aside class="sidebar left">
+    <div class="sidebar-header">
+      <h1>Поверхні 2-го порядку</h1>
+      <p>17 канонічних типів + власне рівняння</p>
+    </div>
+    <div class="sidebar-scroll" id="preset-list"></div>
+  </aside>
+
+  <!-- CENTER: 3D VIEWPORT -->
+  <main class="viewport-wrap">
+    <div id="canvas-container"></div>
+
+    <div class="formula-hud">
+      <div class="hud-top-row">
+        <span class="hud-title" id="hud-title">Еліпсоїд</span>
+        <span class="badge" id="hud-badge">Канонічний тип</span>
+      </div>
+      <div class="latex-main" id="latex-main"></div>
+      <div class="latex-sub" id="latex-sub"></div>
+      <div class="status-note" id="status-note" style="display:none;"></div>
+    </div>
+
+    <div class="bottom-hud">
+      <div class="hud-pill-group">
+        <button class="hud-btn" id="btn-view-iso">Ізометрія</button>
+        <button class="hud-btn" id="btn-view-xy">Вид XY</button>
+        <button class="hud-btn" id="btn-view-xz">Вид XZ</button>
+        <button class="hud-btn" id="btn-view-yz">Вид YZ</button>
+      </div>
+
+      <div class="hud-pill-group">
+        <div class="axis-legend">
+          <span><i class="dot" style="background:#dc2626;"></i>X</span>
+          <span><i class="dot" style="background:#059669;"></i>Y</span>
+          <span><i class="dot" style="background:#0284c7;"></i>Z (вгору)</span>
+        </div>
+        <button class="hud-btn active" id="btn-toggle-fill">Заливка</button>
+        <button class="hud-btn" id="btn-toggle-wire">Каркас</button>
+        <button class="hud-btn active" id="btn-toggle-axes">Осі та сітка</button>
+        <button class="hud-btn active" id="btn-toggle-box">Межі [-R, R]³</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT SIDEBAR: SLIDERS & SCALE -->
+  <aside class="sidebar right">
+    <div class="sidebar-header">
+      <h1>Параметри та масштаб</h1>
+      <p id="mode-subtitle">Налаштування канонічних параметрів</p>
+    </div>
+    <div class="sidebar-scroll">
+      <!-- Scale Card -->
+      <div class="card">
+        <div class="slider-row">
+          <div class="slider-head">
+            <span class="slider-label">Область побудови <b>R</b></span>
+            <div class="slider-controls">
+              <input type="number" class="num-input" id="input-R" min="0.5" max="30" step="0.5" value="5" />
+            </div>
+          </div>
+          <input type="range" id="slider-R" min="0.5" max="30" step="0.5" value="5" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span class="slider-label">Деталізація сітки</span>
+            <span id="res-label" style="font-size:11.5px;color:var(--accent);font-weight:600;">48³</span>
+          </div>
+          <input type="range" id="slider-res" min="28" max="68" step="4" value="48" />
+        </div>
+
+        <button class="action-btn secondary" id="btn-auto-R">Авто-підбір масштабу R</button>
+        <div class="clip-warning" id="clip-warning">
+          Поверхня частково виходить за межі [-R, R]³ або потребує іншого масштабу. Натисніть «Авто-підбір масштабу R».
+        </div>
+      </div>
+
+      <!-- Dynamic Controls Container -->
+      <div id="params-container"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+// ============================================================
+// 1. PRESETS DEFINITION (All 17 canonical + degenerate + custom)
+// ============================================================
+const PRESETS = [
+  {
+    id: 'ellipsoid',
+    group: 'Невироджені поверхні',
+    name: 'Еліпсоїд',
+    degenerate: false,
+    params: [
+      { key: 'a', label: 'a', min: 0.3, max: 10, step: 0.1, val: 3.0 },
+      { key: 'b', label: 'b', min: 0.3, max: 10, step: 0.1, val: 2.2 },
+      { key: 'c', label: 'c', min: 0.3, max: 10, step: 0.1, val: 1.6 }
+    ],
+    formulaSym: '\\frac{x^2}{a^2} + \\frac{y^2}{b^2} + \\frac{z^2}{c^2} = 1',
+    formulaVal: (p) => `\\frac{x^2}{${fmt(p.a)}^2} + \\frac{y^2}{${fmt(p.b)}^2} + \\frac{z^2}{${fmt(p.c)}^2} = 1`,
+    toCoeffs: (p) => ({ A: 1/(p.a*p.a), B: 1/(p.b*p.b), C: 1/(p.c*p.c), D:0,E:0,F:0,G:0,H:0,I:0, J: -1 }),
+    autoR: (p) => clampR(Math.max(p.a, p.b, p.c) * 1.35)
+  },
+  {
+    id: 'hyperboloid1',
+    group: 'Невироджені поверхні',
+    name: 'Однопорожнинний гіперболоїд',
+    degenerate: false,
+    params: [
+      { key: 'a', label: 'a', min: 0.3, max: 8, step: 0.1, val: 1.6 },
+      { key: 'b', label: 'b', min: 0.3, max: 8, step: 0.1, val: 1.3 },
+      { key: 'c', label: 'c', min: 0.3, max: 8, step: 0.1, val: 1.8 }
+    ],
+    formulaSym: '\\frac{x^2}{a^2} + \\frac{y^2}{b^2} - \\frac{z^2}{c^2} = 1',
+    formulaVal: (p) => `\\frac{x^2}{${fmt(p.a)}^2} + \\frac{y^2}{${fmt(p.b)}^2} - \\frac{z^2}{${fmt(p.c)}^2} = 1`,
+    toCoeffs: (p) => ({ A: 1/(p.a*p.a), B: 1/(p.b*p.b), C: -1/(p.c*p.c), D:0,E:0,F:0,G:0,H:0,I:0, J: -1 }),
+    autoR: (p) => clampR(Math.max(p.a, p.b, p.c) * 2.5)
+  },
+  {
+    id: 'hyperboloid2',
+    group: 'Невироджені поверхні',
+    name: 'Двопорожнинний гіперболоїд',
+    degenerate: false,
+    params: [
+      { key: 'a', label: 'a', min: 0.3, max: 8, step: 0.1, val: 1.5 },
+      { key: 'b', label: 'b', min: 0.3, max: 8, step: 0.1, val: 1.5 },
+      { key: 'c', label: 'c', min: 0.3, max: 8, step: 0.1, val: 1.5 }
+    ],
+    formulaSym: '\\frac{x^2}{a^2} + \\frac{y^2}{b^2} - \\frac{z^2}{c^2} = -1',
+    formulaVal: (p) => `\\frac{x^2}{${fmt(p.a)}^2} + \\frac{y^2}{${fmt(p.b)}^2} - \\frac{z^2}{${fmt(p.c)}^2} = -1`,
+    toCoeffs: (p) => ({ A: 1/(p.a*p.a), B: 1/(p.b*p.b), C: -1/(p.c*p.c), D:0,E:0,F:0,G:0,H:0,I:0, J: 1 }),
+    autoR: (p) => clampR(Math.max(p.a, p.b, p.c) * 3.0)
+  },
+  {
+    id: 'elliptic_paraboloid',
+    group: 'Невироджені поверхні',
+    name: 'Еліптичний параболоїд',
+    degenerate: false,
+    params: [
+      { key: 'p', label: 'p', min: 0.2, max: 8, step: 0.1, val: 1.4 },
+      { key: 'q', label: 'q', min: 0.2, max: 8, step: 0.1, val: 2.2 }
+    ],
+    formulaSym: '\\frac{x^2}{p} + \\frac{y^2}{q} = 2z',
+    formulaVal: (p) => `\\frac{x^2}{${fmt(p.p)}} + \\frac{y^2}{${fmt(p.q)}} = 2z`,
+    toCoeffs: (p) => ({ A: 1/p.p, B: 1/p.q, C: 0, D:0,E:0,F:0,G:0,H:0, I: -2, J: 0 }),
+    autoR: (p) => clampR(Math.max(p.p, p.q) * 2.2)
+  },
+  {
+    id: 'hyperbolic_paraboloid',
+    group: 'Невироджені поверхні',
+    name: 'Гіперболічний параболоїд (сідло)',
+    degenerate: false,
+    params: [
+      { key: 'p', label: 'p', min: 0.2, max: 8, step: 0.1, val: 1.8 },
+      { key: 'q', label: 'q', min: 0.2, max: 8, step: 0.1, val: 1.8 }
+    ],
+    formulaSym: '\\frac{x^2}{p} - \\frac{y^2}{q} = 2z',
+    formulaVal: (p) => `\\frac{x^2}{${fmt(p.p)}} - \\frac{y^2}{${fmt(p.q)}} = 2z`,
+    toCoeffs: (p) => ({ A: 1/p.p, B: -1/p.q, C: 0, D:0,E:0,F:0,G:0,H:0, I: -2, J: 0 }),
+    autoR: (p) => clampR(Math.max(p.p, p.q) * 2.2)
+  },
+  {
+    id: 'elliptic_cylinder',
+    group: 'Невироджені поверхні',
+    name: 'Еліптичний циліндр',
+    degenerate: false,
+    params: [
+      { key: 'a', label: 'a', min: 0.3, max: 10, step: 0.1, val: 2.5 },
+      { key: 'b', label: 'b', min: 0.3, max: 10, step: 0.1, val: 1.5 }
+    ],
+    formulaSym: '\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1',
+    formulaVal: (p) => `\\frac{x^2}{${fmt(p.a)}^2} + \\frac{y^2}{${fmt(p.b)}^2} = 1`,
+    toCoeffs: (p) => ({ A: 1/(p.a*p.a), B: 1/(p.b*p.b), C: 0, D:0,E:0,F:0,G:0,H:0,I:0, J: -1 }),
+    autoR: (p) => clampR(Math.max(p.a, p.b) * 1.6)
+  },
+  {
+    id: 'hyperbolic_cylinder',
+    group: 'Невироджені поверхні',
+    name: 'Гіперболічний циліндр',
+    degenerate: false,
+    params: [
+      { key: 'a', label: 'a', min: 0.3, max: 8, step: 0.1, val: 1.5 },
+      { key: 'b', label: 'b', min: 0.3, max: 8, step: 0.1, val: 1.5 }
+    ],
+    formulaSym: '\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1',
+    formulaVal: (p) => `\\frac{x^2}{${fmt(p.a)}^2} - \\frac{y^2}{${fmt(p.b)}^2} = 1`,
+    toCoeffs: (p) => ({ A: 1/(p.a*p.a), B: -1/(p.b*p.b), C: 0, D:0,E:0,F:0,G:0,H:0,I:0, J: -1 }),
+    autoR: (p) => clampR(Math.max(p.a, p.b) * 2.5)
+  },
+  {
+    id: 'parabolic_cylinder',
+    group: 'Невироджені поверхні',
+    name: 'Параболічний циліндр',
+    degenerate: false,
+    params: [
+      { key: 'p', label: 'p', min: 0.2, max: 6, step: 0.1, val: 1.2 }
+    ],
+    formulaSym: 'y^2 = 2px',
+    formulaVal: (p) => `y^2 = ${fmt(2*p.p)}x`,
+    toCoeffs: (p) => ({ A: 0, B: 1, C: 0, D:0,E:0,F:0, G: -2*p.p, H:0,I:0,J:0 }),
+    autoR: (p) => clampR(Math.max(3, p.p * 3.0))
+  },
+
+  {
+    id: 'cone',
+    group: 'Конуси та вироджені випадки',
+    name: 'Конус 2-го порядку',
+    degenerate: true,
+    params: [
+      { key: 'a', label: 'a', min: 0.3, max: 8, step: 0.1, val: 1.5 },
+      { key: 'b', label: 'b', min: 0.3, max: 8, step: 0.1, val: 1.2 },
+      { key: 'c', label: 'c', min: 0.3, max: 8, step: 0.1, val: 2.0 }
+    ],
+    formulaSym: '\\frac{x^2}{a^2} + \\frac{y^2}{b^2} - \\frac{z^2}{c^2} = 0',
+    formulaVal: (p) => `\\frac{x^2}{${fmt(p.a)}^2} + \\frac{y^2}{${fmt(p.b)}^2} - \\frac{z^2}{${fmt(p.c)}^2} = 0`,
+    toCoeffs: (p) => ({ A: 1/(p.a*p.a), B: 1/(p.b*p.b), C: -1/(p.c*p.c), D:0,E:0,F:0,G:0,H:0,I:0,J:0 }),
+    autoR: (p) => clampR(Math.max(p.a, p.b, p.c) * 2.2)
+  },
+  {
+    id: 'imaginary_cone',
+    group: 'Конуси та вироджені випадки',
+    name: 'Уявний конус (точка)',
+    degenerate: true,
+    params: [
+      { key: 'a', label: 'a', min: 0.3, max: 8, step: 0.1, val: 2.0 },
+      { key: 'b', label: 'b', min: 0.3, max: 8, step: 0.1, val: 1.5 },
+      { key: 'c', label: 'c', min: 0.3, max: 8, step: 0.1, val: 2.0 }
+    ],
+    formulaSym: '\\frac{x^2}{a^2} + \\frac{y^2}{b^2} + \\frac{z^2}{c^2} = 0',
+    formulaVal: (p) => `\\frac{x^2}{${fmt(p.a)}^2} + \\frac{y^2}{${fmt(p.b)}^2} + \\frac{z^2}{${fmt(p.c)}^2} = 0`,
+    toCoeffs: (p) => ({ A: 1/(p.a*p.a), B: 1/(p.b*p.b), C: 1/(p.c*p.c), D:0,E:0,F:0,G:0,H:0,I:0,J:0 }),
+    autoR: () => 4
+  },
+  {
+    id: 'intersecting_planes',
+    group: 'Конуси та вироджені випадки',
+    name: 'Пара перетинних площин',
+    degenerate: true,
+    params: [
+      { key: 'a', label: 'a', min: 0.3, max: 8, step: 0.1, val: 2.0 },
+      { key: 'b', label: 'b', min: 0.3, max: 8, step: 0.1, val: 1.5 }
+    ],
+    formulaSym: '\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 0',
+    formulaVal: (p) => `\\frac{x^2}{${fmt(p.a)}^2} - \\frac{y^2}{${fmt(p.b)}^2} = 0`,
+    toCoeffs: (p) => ({ A: 1/(p.a*p.a), B: -1/(p.b*p.b), C: 0, D:0,E:0,F:0,G:0,H:0,I:0,J:0 }),
+    autoR: () => 4.5
+  },
+  {
+    id: 'imaginary_intersecting_planes',
+    group: 'Конуси та вироджені випадки',
+    name: 'Пара уявних перетинних площин (пряма)',
+    degenerate: true,
+    params: [
+      { key: 'a', label: 'a', min: 0.3, max: 8, step: 0.1, val: 2.0 },
+      { key: 'b', label: 'b', min: 0.3, max: 8, step: 0.1, val: 1.5 }
+    ],
+    formulaSym: '\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 0',
+    formulaVal: (p) => `\\frac{x^2}{${fmt(p.a)}^2} + \\frac{y^2}{${fmt(p.b)}^2} = 0`,
+    toCoeffs: (p) => ({ A: 1/(p.a*p.a), B: 1/(p.b*p.b), C: 0, D:0,E:0,F:0,G:0,H:0,I:0,J:0 }),
+    autoR: () => 4.5
+  },
+  {
+    id: 'parallel_planes',
+    group: 'Конуси та вироджені випадки',
+    name: 'Пара паралельних площин',
+    degenerate: true,
+    params: [
+      { key: 'a', label: 'a', min: 0.2, max: 10, step: 0.1, val: 2.0 }
+    ],
+    formulaSym: 'x^2 = a^2',
+    formulaVal: (p) => `x^2 = ${fmt(p.a)}^2 \\;\\; (x = \\pm ${fmt(p.a)})`,
+    toCoeffs: (p) => ({ A: 1, B: 0, C: 0, D:0,E:0,F:0,G:0,H:0,I:0, J: -(p.a*p.a) }),
+    autoR: (p) => clampR(p.a * 1.8)
+  },
+  {
+    id: 'coincident_planes',
+    group: 'Конуси та вироджені випадки',
+    name: 'Пара збіжних площин (подвійна)',
+    degenerate: true,
+    params: [],
+    formulaSym: 'x^2 = 0',
+    formulaVal: () => 'x^2 = 0 \\;\\; (\\text{подвійна площина } x = 0)',
+    toCoeffs: () => ({ A: 1, B: 0, C: 0, D:0,E:0,F:0,G:0,H:0,I:0,J:0 }),
+    autoR: () => 4.5
+  },
+  {
+    id: 'imaginary_ellipsoid',
+    group: 'Конуси та вироджені випадки',
+    name: 'Уявний еліпсоїд (порожня множина)',
+    degenerate: true,
+    params: [
+      { key: 'a', label: 'a', min: 0.3, max: 8, step: 0.1, val: 2.0 },
+      { key: 'b', label: 'b', min: 0.3, max: 8, step: 0.1, val: 2.0 },
+      { key: 'c', label: 'c', min: 0.3, max: 8, step: 0.1, val: 2.0 }
+    ],
+    formulaSym: '\\frac{x^2}{a^2} + \\frac{y^2}{b^2} + \\frac{z^2}{c^2} = -1',
+    formulaVal: (p) => `\\frac{x^2}{${fmt(p.a)}^2} + \\frac{y^2}{${fmt(p.b)}^2} + \\frac{z^2}{${fmt(p.c)}^2} = -1`,
+    toCoeffs: (p) => ({ A: 1/(p.a*p.a), B: 1/(p.b*p.b), C: 1/(p.c*p.c), D:0,E:0,F:0,G:0,H:0,I:0, J: 1 }),
+    autoR: () => 4
+  },
+  {
+    id: 'imaginary_elliptic_cylinder',
+    group: 'Конуси та вироджені випадки',
+    name: 'Уявний еліптичний циліндр',
+    degenerate: true,
+    params: [
+      { key: 'a', label: 'a', min: 0.3, max: 8, step: 0.1, val: 2.0 },
+      { key: 'b', label: 'b', min: 0.3, max: 8, step: 0.1, val: 1.5 }
+    ],
+    formulaSym: '\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = -1',
+    formulaVal: (p) => `\\frac{x^2}{${fmt(p.a)}^2} + \\frac{y^2}{${fmt(p.b)}^2} = -1`,
+    toCoeffs: (p) => ({ A: 1/(p.a*p.a), B: 1/(p.b*p.b), C: 0, D:0,E:0,F:0,G:0,H:0,I:0, J: 1 }),
+    autoR: () => 4
+  },
+  {
+    id: 'imaginary_parallel_planes',
+    group: 'Конуси та вироджені випадки',
+    name: 'Уявні паралельні площини',
+    degenerate: true,
+    params: [
+      { key: 'a', label: 'a', min: 0.2, max: 8, step: 0.1, val: 2.0 }
+    ],
+    formulaSym: 'x^2 = -a^2',
+    formulaVal: (p) => `x^2 = -${fmt(p.a)}^2`,
+    toCoeffs: (p) => ({ A: 1, B: 0, C: 0, D:0,E:0,F:0,G:0,H:0,I:0, J: p.a*p.a }),
+    autoR: () => 4
+  }
+];
+
+// ============================================================
+// 2. STATE & HELPERS
+// ============================================================
+const state = {
+  mode: 'preset', // 'preset' | 'custom'
+  presetId: 'ellipsoid',
+  paramValues: { a: 3.0, b: 2.2, c: 1.6 },
+  coeffs: { A: 1/9, B: 1/4.84, C: 1/2.56, D: 0, E: 0, F: 0, G: 0, H: 0, I: 0, J: -1 },
+  R: 4.5,
+  res: 48,
+  showFill: true,
+  showWire: false,
+  showAxes: true,
+  showBox: true
+};
+
+function fmt(n) {
+  if (Math.abs(n) < 1e-9) return '0';
+  const r = Math.round(n * 1000) / 1000;
+  return Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/\.?0+$/, '');
+}
+
+function clampR(val) {
+  const stepped = Math.round(val * 2) / 2;
+  return Math.min(30, Math.max(1.5, stepped));
+}
+
+function getCurrentPreset() {
+  return PRESETS.find(p => p.id === state.presetId) || PRESETS[0];
+}
+
+// ============================================================
+// 3. QUADRIC ALGEBRAIC CLASSIFIER (Jacobi 3x3 + Invariant Analysis)
+// ============================================================
+function classifyQuadric(c) {
+  const M = [
+    [c.A, c.D * 0.5, c.E * 0.5],
+    [c.D * 0.5, c.B, c.F * 0.5],
+    [c.E * 0.5, c.F * 0.5, c.C]
+  ];
+  const V = [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1]
+  ];
+
+  for (let iter = 0; iter < 30; iter++) {
+    let p = 0, q = 1;
+    let maxVal = Math.abs(M[0][1]);
+    if (Math.abs(M[0][2]) > maxVal) { maxVal = Math.abs(M[0][2]); p = 0; q = 2; }
+    if (Math.abs(M[1][2]) > maxVal) { maxVal = Math.abs(M[1][2]); p = 1; q = 2; }
+    if (maxVal < 1e-12) break;
+
+    const app = M[p][p], aqq = M[q][q], apq = M[p][q];
+    const tau = (aqq - app) / (2 * apq);
+    const t = tau >= 0 ? 1 / (tau + Math.sqrt(1 + tau * tau)) : -1 / (-tau + Math.sqrt(1 + tau * tau));
+    const cos = 1 / Math.sqrt(1 + t * t);
+    const sin = t * cos;
+
+    M[p][p] = app - t * apq;
+    M[q][q] = aqq + t * apq;
+    M[p][q] = 0;
+    M[q][p] = 0;
+
+    for (let r = 0; r < 3; r++) {
+      if (r !== p && r !== q) {
+        const mrp = M[r][p], mrq = M[r][q];
+        M[r][p] = M[p][r] = cos * mrp - sin * mrq;
+        M[r][q] = M[q][r] = sin * mrp + cos * mrq;
+      }
+      const vrp = V[r][p], vrq = V[r][q];
+      V[r][p] = cos * vrp - sin * vrq;
+      V[r][q] = sin * vrp + cos * vrq;
+    }
+  }
+
+  const lam = [M[0][0], M[1][1], M[2][2]];
+  const bVec = [c.G, c.H, c.I];
+  const bp = [
+    V[0][0]*bVec[0] + V[1][0]*bVec[1] + V[2][0]*bVec[2],
+    V[0][1]*bVec[0] + V[1][1]*bVec[1] + V[2][1]*bVec[2],
+    V[0][2]*bVec[0] + V[1][2]*bVec[1] + V[2][2]*bVec[2]
+  ];
+
+  const scaleNorm = Math.max(
+    1,
+    Math.abs(c.A), Math.abs(c.B), Math.abs(c.C),
+    Math.abs(c.D), Math.abs(c.E), Math.abs(c.F),
+    Math.abs(c.G), Math.abs(c.H), Math.abs(c.I), Math.abs(c.J)
+  );
+  const eps = 1e-6 * scaleNorm;
+
+  const nz = [];
+  const zr = [];
+  const u0 = [0, 0, 0];
+  let cp = c.J;
+
+  for (let i = 0; i < 3; i++) {
+    if (Math.abs(lam[i]) > eps) {
+      nz.push(i);
+      u0[i] = -bp[i] / (2 * lam[i]);
+      cp -= (bp[i] * bp[i]) / (4 * lam[i]);
+    } else {
+      zr.push(i);
+    }
+  }
+
+  const x0 = [
+    V[0][0]*u0[0] + V[0][1]*u0[1] + V[0][2]*u0[2],
+    V[1][0]*u0[0] + V[1][1]*u0[1] + V[1][2]*u0[2],
+    V[2][0]*u0[0] + V[2][1]*u0[1] + V[2][2]*u0[2]
+  ];
+
+  const col = (idx) => [V[0][idx], V[1][idx], V[2][idx]];
+
+  if (nz.length === 3) {
+    let pos = nz.filter(i => lam[i] > 0).length;
+    let sgn = 1;
+    if (pos < 2) { sgn = -1; pos = 3 - pos; }
+    const cNorm = cp * sgn;
+
+    if (pos === 3) {
+      if (Math.abs(cNorm) <= eps) {
+        return { name: 'Уявний конус (точка)', kind: 'point', deg: true, empty: false, point: x0 };
+      }
+      if (cNorm < -eps) {
+        return { name: 'Еліпсоїд', kind: 'surface', deg: false, empty: false, center: x0, lam: lam.map(v => v * sgn), cNorm };
+      }
+      return { name: 'Уявний еліпсоїд (порожня множина)', kind: 'empty', deg: true, empty: true };
+    } else {
+      if (Math.abs(cNorm) <= eps) {
+        return { name: 'Конус 2-го порядку', kind: 'surface', deg: true, empty: false };
+      }
+      if (cNorm < -eps) {
+        return { name: 'Однопорожнинний гіперболоїд', kind: 'surface', deg: false, empty: false };
+      }
+      return { name: 'Двопорожнинний гіперболоїд', kind: 'surface', deg: false, empty: false };
+    }
+  }
+
+  if (nz.length === 2) {
+    const k = zr[0];
+    if (Math.abs(bp[k]) > eps) {
+      const sameSign = (lam[nz[0]] * lam[nz[1]]) > 0;
+      return {
+        name: sameSign ? 'Еліптичний параболоїд' : 'Гіперболічний параболоїд',
+        kind: 'surface', deg: false, empty: false
+      };
+    }
+    const sameSign = (lam[nz[0]] * lam[nz[1]]) > 0;
+    if (sameSign) {
+      const sgn = lam[nz[0]] > 0 ? 1 : -1;
+      const cNorm = cp * sgn;
+      if (Math.abs(cNorm) <= eps) {
+        return { name: 'Пара уявних перетинних площин (пряма)', kind: 'line', deg: true, empty: false, point: x0, dir: col(k) };
+      }
+      if (cNorm < -eps) {
+        return { name: 'Еліптичний циліндр', kind: 'surface', deg: false, empty: false };
+      }
+      return { name: 'Уявний еліптичний циліндр (порожня)', kind: 'empty', deg: true, empty: true };
+    } else {
+      if (Math.abs(cp) <= eps) {
+        return { name: 'Пара перетинних площин', kind: 'surface', deg: true, empty: false };
+      }
+      return { name: 'Гіперболічний циліндр', kind: 'surface', deg: false, empty: false };
+    }
+  }
+
+  if (nz.length === 1) {
+    const i = nz[0], j = zr[0], k = zr[1];
+    const linRem = Math.hypot(bp[j], bp[k]);
+    if (linRem > eps) {
+      return { name: 'Параболічний циліндр', kind: 'surface', deg: false, empty: false };
+    }
+    const sgn = lam[i] > 0 ? 1 : -1;
+    const cNorm = cp * sgn;
+    if (Math.abs(cNorm) <= eps) {
+      return {
+        name: 'Пара збіжних площин (подвійна площина)',
+        kind: 'double_plane',
+        deg: true,
+        empty: false,
+        normal: col(i),
+        offset: -u0[i]
+      };
+    }
+    if (cNorm < -eps) {
+      return { name: 'Пара паралельних площин', kind: 'surface', deg: true, empty: false };
+    }
+    return { name: 'Пара уявних паралельних площин (порожня)', kind: 'empty', deg: true, empty: true };
+  }
+
+  const linAll = Math.hypot(c.G, c.H, c.I);
+  if (linAll > eps) {
+    return { name: 'Площина (випадок 1-го порядку)', kind: 'surface', deg: true, empty: false };
+  }
+  if (Math.abs(c.J) <= eps) {
+    return { name: 'Увесь простір ℝ³ (0 = 0)', kind: 'empty', deg: true, empty: false, allSpace: true };
+  }
+  return { name: 'Порожня множина (немає дійсних точок)', kind: 'empty', deg: true, empty: true };
+}
+
+// ============================================================
+// 4. THREE.JS SCENE SETUP (Light Studio Theme)
+// ============================================================
+const container = document.getElementById('canvas-container');
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.05, 500);
+camera.position.set(10.5, 8.2, 10.5);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+container.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.minDistance = 3;
+controls.maxDistance = 40;
+
+// Soft Studio Lighting for Light Theme
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+scene.add(ambientLight);
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
+keyLight.position.set(12, 18, 10);
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0xbae6fd, 0.55);
+fillLight.position.set(-14, 4, -10);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xc7d2fe, 0.45);
+rimLight.position.set(4, -14, -12);
+scene.add(rimLight);
+
+const VISUAL_HALF = 5.0;
+const mathGroup = new THREE.Group();
+scene.add(mathGroup);
+
+// Surface & Wireframe materials tuned for light background
+const surfaceMat = new THREE.MeshStandardMaterial({
+  color: 0x3b82f6,
+  roughness: 0.36,
+  metalness: 0.08,
+  side: THREE.DoubleSide,
+  transparent: true,
+  opacity: 0.88
+});
+
+const wireMat = new THREE.MeshBasicMaterial({
+  color: 0x0f172a,
+  wireframe: true,
+  transparent: true,
+  opacity: 0.24
+});
+
+const initGeo = new THREE.BufferGeometry();
+const surfaceMesh = new THREE.Mesh(initGeo, surfaceMat);
+const wireMesh = new THREE.Mesh(initGeo, wireMat);
+wireMesh.visible = false;
+mathGroup.add(surfaceMesh);
+mathGroup.add(wireMesh);
+
+const degGroup = new THREE.Group();
+mathGroup.add(degGroup);
+
+const guidesGroup = new THREE.Group();
+scene.add(guidesGroup);
+
+const boxHelperGroup = new THREE.Group();
+scene.add(boxHelperGroup);
+
+function mathToThree(x, y, z, scale) {
+  return new THREE.Vector3(y * scale, z * scale, x * scale);
+}
+
+function makeTextSprite(text, color = '#475569', fontSize = 34) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.font = `700 ${fontSize}px Inter, system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.fillText(text, 128, 64);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.minFilter = THREE.LinearFilter;
+  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(1.5, 0.75, 1);
+  return sprite;
+}
+
+function rebuildGuides() {
+  while (guidesGroup.children.length) {
+    const obj = guidesGroup.children.pop();
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) {
+      if (obj.material.map) obj.material.map.dispose();
+      obj.material.dispose();
+    }
+  }
+  while (boxHelperGroup.children.length) {
+    const obj = boxHelperGroup.children.pop();
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) obj.material.dispose();
+  }
+
+  const R = state.R;
+  const scale = VISUAL_HALF / R;
+
+  const rawStep = R / 5;
+  const pow10 = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const norm = rawStep / pow10;
+  let step = pow10;
+  if (norm >= 5) step = 5 * pow10;
+  else if (norm >= 2) step = 2 * pow10;
+
+  const gridLinesPts = [];
+  const maxTick = Math.floor(R / step + 1e-6) * step;
+  for (let t = -maxTick; t <= maxTick + 1e-6; t += step) {
+    const v = t * scale;
+    gridLinesPts.push(v, 0, -VISUAL_HALF, v, 0, VISUAL_HALF);
+    gridLinesPts.push(-VISUAL_HALF, 0, v, VISUAL_HALF, 0, v);
+  }
+  const gridGeo = new THREE.BufferGeometry();
+  gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridLinesPts, 3));
+  const gridLines = new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({
+    color: 0x94a3b8,
+    transparent: true,
+    opacity: 0.45
+  }));
+  guidesGroup.add(gridLines);
+
+  const ext = VISUAL_HALF * 1.1;
+  const addAxis = (from, to, color, label, tickVal) => {
+    const geo = new THREE.BufferGeometry().setFromPoints([from, to]);
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 }));
+    guidesGroup.add(line);
+
+    const dir = new THREE.Vector3().subVectors(to, from).normalize();
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(0.11, 0.34, 12),
+      new THREE.MeshBasicMaterial({ color })
+    );
+    cone.position.copy(to);
+    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    guidesGroup.add(cone);
+
+    const lbl = makeTextSprite(label, color, 40);
+    lbl.position.copy(to).addScaledVector(dir, 0.48);
+    guidesGroup.add(lbl);
+
+    const posTick = makeTextSprite(`+${fmt(tickVal)}`, '#475569', 26);
+    posTick.position.copy(dir).multiplyScalar(VISUAL_HALF).add(new THREE.Vector3(0.22, 0.25, 0.22));
+    guidesGroup.add(posTick);
+  };
+
+  addAxis(new THREE.Vector3(0, 0, -ext), new THREE.Vector3(0, 0, ext), '#dc2626', 'X', R);
+  addAxis(new THREE.Vector3(-ext, 0, 0), new THREE.Vector3(ext, 0, 0), '#059669', 'Y', R);
+  addAxis(new THREE.Vector3(0, -ext, 0), new THREE.Vector3(0, ext, 0), '#0284c7', 'Z', R);
+
+  const boxGeo = new THREE.BoxGeometry(VISUAL_HALF * 2, VISUAL_HALF * 2, VISUAL_HALF * 2);
+  const edgesGeo = new THREE.EdgesGeometry(boxGeo);
+  const boxWire = new THREE.LineSegments(edgesGeo, new THREE.LineBasicMaterial({
+    color: 0x64748b,
+    transparent: true,
+    opacity: 0.32
+  }));
+  boxGeo.dispose();
+  boxHelperGroup.add(boxWire);
+}
+
+// ============================================================
+// 5. MARCHING TETRAHEDRA IMPLICIT SURFACE SOLVER
+// ============================================================
+const KUHN_TETS = [
+  [0, 4, 6, 7],
+  [0, 4, 5, 7],
+  [0, 2, 6, 7],
+  [0, 2, 3, 7],
+  [0, 1, 5, 7],
+  [0, 1, 3, 7]
+];
+
+let fieldCache = new Float32Array(0);
+
+function evalQuadric(c, x, y, z) {
+  return c.A*x*x + c.B*y*y + c.C*z*z + c.D*x*y + c.E*x*z + c.F*y*z + c.G*x + c.H*y + c.I*z + c.J;
+}
+
+function gradQuadric(c, x, y, z) {
+  return [
+    2*c.A*x + c.D*y + c.E*z + c.G,
+    2*c.B*y + c.D*x + c.F*z + c.H,
+    2*c.C*z + c.E*x + c.F*y + c.I
+  ];
+}
+
+function setMeshBuffers(positions, normals) {
+  // Replace BufferGeometry and dispose the old one so Three.js invalidates
+  // cached wireframe index attributes when triangle counts grow!
+  const newGeo = new THREE.BufferGeometry();
+  newGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  newGeo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  if (positions.length > 0) {
+    newGeo.computeBoundingSphere();
+    newGeo.computeBoundingBox();
+  }
+
+  const oldGeo = surfaceMesh.geometry;
+  surfaceMesh.geometry = newGeo;
+  wireMesh.geometry = newGeo;
+  if (oldGeo) oldGeo.dispose();
+}
+
+function buildSurfaceMesh(classification) {
+  while (degGroup.children.length) {
+    const obj = degGroup.children.pop();
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) obj.material.dispose();
+  }
+
+  const R = state.R;
+  const scale = VISUAL_HALF / R;
+
+  if (classification.kind === 'empty') {
+    setMeshBuffers([], []);
+    return false;
+  }
+
+  if (classification.kind === 'point') {
+    setMeshBuffers([], []);
+    const [px, py, pz] = classification.point;
+    if (Math.abs(px) <= R && Math.abs(py) <= R && Math.abs(pz) <= R) {
+      const sph = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 24, 24),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.35 })
+      );
+      sph.position.copy(mathToThree(px, py, pz, scale));
+      degGroup.add(sph);
+    }
+    return true;
+  }
+
+  if (classification.kind === 'line') {
+    setMeshBuffers([], []);
+    const p0 = classification.point;
+    const d = classification.dir;
+    let tMin = -Infinity, tMax = Infinity;
+    for (let axis = 0; axis < 3; axis++) {
+      if (Math.abs(d[axis]) < 1e-9) {
+        if (Math.abs(p0[axis]) > R) { tMin = 1; tMax = -1; break; }
+      } else {
+        const t1 = (-R - p0[axis]) / d[axis];
+        const t2 = ( R - p0[axis]) / d[axis];
+        tMin = Math.max(tMin, Math.min(t1, t2));
+        tMax = Math.min(tMax, Math.max(t1, t2));
+      }
+    }
+    if (tMax > tMin) {
+      const a = mathToThree(p0[0] + tMin*d[0], p0[1] + tMin*d[1], p0[2] + tMin*d[2], scale);
+      const b = mathToThree(p0[0] + tMax*d[0], p0[1] + tMax*d[1], p0[2] + tMax*d[2], scale);
+      const len = a.distanceTo(b);
+      const cyl = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.11, len, 16),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.25 })
+      );
+      cyl.position.copy(a).add(b).multiplyScalar(0.5);
+      cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3().subVectors(b, a).normalize());
+      degGroup.add(cyl);
+    }
+    return true;
+  }
+
+  let evalCoeffs = state.coeffs;
+  if (classification.kind === 'double_plane') {
+    const [nx, ny, nz] = classification.normal;
+    evalCoeffs = {
+      A: 0, B: 0, C: 0, D: 0, E: 0, F: 0,
+      G: nx, H: ny, I: nz, J: classification.offset
+    };
+  }
+
+  const N = state.res;
+  const N1 = N + 1;
+  const totalPts = N1 * N1 * N1;
+  if (fieldCache.length !== totalPts) {
+    fieldCache = new Float32Array(totalPts);
+  }
+
+  const h = (2 * R) / N;
+  const invN1 = N1;
+  const invN1sq = N1 * N1;
+
+  for (let ix = 0; ix <= N; ix++) {
+    const x = -R + ix * h;
+    const baseX = ix * invN1sq;
+    for (let iy = 0; iy <= N; iy++) {
+      const y = -R + iy * h;
+      const baseXY = baseX + iy * invN1;
+      for (let iz = 0; iz <= N; iz++) {
+        const z = -R + iz * h;
+        fieldCache[baseXY + iz] = evalQuadric(evalCoeffs, x, y, z);
+      }
+    }
+  }
+
+  const positions = [];
+  const normals = [];
+  let touchesBoundary = false;
+
+  function interpEdge(pA, fA, pB, fB) {
+    let ax = pA[0], ay = pA[1], az = pA[2], fa = fA;
+    let bx = pB[0], by = pB[1], bz = pB[2], fb = fB;
+    if (Math.abs(fa) < 1e-12) return [ax, ay, az];
+    if (Math.abs(fb) < 1e-12) return [bx, by, bz];
+
+    for (let it = 0; it < 3; it++) {
+      const mx = 0.5 * (ax + bx);
+      const my = 0.5 * (ay + by);
+      const mz = 0.5 * (az + bz);
+      const fm = evalQuadric(evalCoeffs, mx, my, mz);
+      if ((fa > 0) === (fm > 0)) {
+        ax = mx; ay = my; az = mz; fa = fm;
+      } else {
+        bx = mx; by = my; bz = mz; fb = fm;
+      }
+    }
+    const denom = fa - fb;
+    const t = Math.abs(denom) > 1e-14 ? fa / denom : 0.5;
+    return [
+      ax + t * (bx - ax),
+      ay + t * (by - ay),
+      az + t * (bz - az)
+    ];
+  }
+
+  function pushTri(v0, v1, v2) {
+    const p0x = v0[1] * scale, p0y = v0[2] * scale, p0z = v0[0] * scale;
+    const p1x = v1[1] * scale, p1y = v1[2] * scale, p1z = v1[0] * scale;
+    const p2x = v2[1] * scale, p2y = v2[2] * scale, p2z = v2[0] * scale;
+
+    const g0 = gradQuadric(evalCoeffs, v0[0], v0[1], v0[2]);
+    const g1 = gradQuadric(evalCoeffs, v1[0], v1[1], v1[2]);
+    const g2 = gradQuadric(evalCoeffs, v2[0], v2[1], v2[2]);
+
+    const norm3 = (g) => {
+      const m = Math.hypot(g[0], g[1], g[2]);
+      if (m > 1e-9) return [g[1]/m, g[2]/m, g[0]/m];
+      return null;
+    };
+
+    const ux = p1x - p0x, uy = p1y - p0y, uz = p1z - p0z;
+    const vx = p2x - p0x, vy = p2y - p0y, vz = p2z - p0z;
+    let fx = uy * vz - uz * vy;
+    let fy = uz * vx - ux * vz;
+    let fz = ux * vy - uy * vx;
+    const flen = Math.hypot(fx, fy, fz);
+    if (flen < 1e-12) return;
+    fx /= flen; fy /= flen; fz /= flen;
+
+    const n0 = norm3(g0) || [fx, fy, fz];
+    const n1 = norm3(g1) || [fx, fy, fz];
+    const n2 = norm3(g2) || [fx, fy, fz];
+
+    const cx = (v0[0] + v1[0] + v2[0]) / 3;
+    const cy = (v0[1] + v1[1] + v2[1]) / 3;
+    const cz = (v0[2] + v1[2] + v2[2]) / 3;
+    const gc = gradQuadric(evalCoeffs, cx, cy, cz);
+    const dot = fx * gc[1] + fy * gc[2] + fz * gc[0];
+
+    if (dot >= 0) {
+      positions.push(p0x, p0y, p0z, p1x, p1y, p1z, p2x, p2y, p2z);
+      normals.push(n0[0], n0[1], n0[2], n1[0], n1[1], n1[2], n2[0], n2[1], n2[2]);
+    } else {
+      positions.push(p0x, p0y, p0z, p2x, p2y, p2z, p1x, p1y, p1z);
+      normals.push(n0[0], n0[1], n0[2], n2[0], n2[1], n2[2], n1[0], n1[1], n1[2]);
+    }
+
+    if (!touchesBoundary) {
+      const epsB = R - h * 0.6;
+      if (
+        Math.abs(v0[0]) > epsB || Math.abs(v0[1]) > epsB || Math.abs(v0[2]) > epsB ||
+        Math.abs(v1[0]) > epsB || Math.abs(v1[1]) > epsB || Math.abs(v1[2]) > epsB
+      ) {
+        touchesBoundary = true;
+      }
+    }
+  }
+
+  const cornerVals = new Float64Array(8);
+  const cornerPos = new Array(8);
+
+  for (let ix = 0; ix < N; ix++) {
+    const x0 = -R + ix * h;
+    const x1 = x0 + h;
+    const bx0 = ix * invN1sq;
+    const bx1 = (ix + 1) * invN1sq;
+
+    for (let iy = 0; iy < N; iy++) {
+      const y0 = -R + iy * h;
+      const y1 = y0 + h;
+      const b00 = bx0 + iy * invN1;
+      const b01 = bx0 + (iy + 1) * invN1;
+      const b10 = bx1 + iy * invN1;
+      const b11 = bx1 + (iy + 1) * invN1;
+
+      for (let iz = 0; iz < N; iz++) {
+        const f0 = fieldCache[b00 + iz];
+        const f1 = fieldCache[b00 + iz + 1];
+        const f2 = fieldCache[b01 + iz];
+        const f3 = fieldCache[b01 + iz + 1];
+        const f4 = fieldCache[b10 + iz];
+        const f5 = fieldCache[b10 + iz + 1];
+        const f6 = fieldCache[b11 + iz];
+        const f7 = fieldCache[b11 + iz + 1];
+
+        const posMask =
+          (f0 > 0 ? 1 : 0) | (f1 > 0 ? 2 : 0) | (f2 > 0 ? 4 : 0) | (f3 > 0 ? 8 : 0) |
+          (f4 > 0 ? 16 : 0) | (f5 > 0 ? 32 : 0) | (f6 > 0 ? 64 : 0) | (f7 > 0 ? 128 : 0);
+
+        if (posMask === 0 || posMask === 255) continue;
+
+        const z0 = -R + iz * h;
+        const z1 = z0 + h;
+
+        cornerVals[0] = f0; cornerVals[1] = f1; cornerVals[2] = f2; cornerVals[3] = f3;
+        cornerVals[4] = f4; cornerVals[5] = f5; cornerVals[6] = f6; cornerVals[7] = f7;
+
+        cornerPos[0] = [x0, y0, z0]; cornerPos[1] = [x0, y0, z1];
+        cornerPos[2] = [x0, y1, z0]; cornerPos[3] = [x0, y1, z1];
+        cornerPos[4] = [x1, y0, z0]; cornerPos[5] = [x1, y0, z1];
+        cornerPos[6] = [x1, y1, z0]; cornerPos[7] = [x1, y1, z1];
+
+        for (let t = 0; t < 6; t++) {
+          const tet = KUHN_TETS[t];
+          const posIdx = [];
+          const negIdx = [];
+          for (let k = 0; k < 4; k++) {
+            const ci = tet[k];
+            if (cornerVals[ci] > 0) posIdx.push(ci);
+            else negIdx.push(ci);
+          }
+
+          const pc = posIdx.length;
+          if (pc === 0 || pc === 4) continue;
+
+          if (pc === 1 || pc === 3) {
+            const single = pc === 1 ? posIdx[0] : negIdx[0];
+            const trio = pc === 1 ? negIdx : posIdx;
+            const v0 = interpEdge(cornerPos[single], cornerVals[single], cornerPos[trio[0]], cornerVals[trio[0]]);
+            const v1 = interpEdge(cornerPos[single], cornerVals[single], cornerPos[trio[1]], cornerVals[trio[1]]);
+            const v2 = interpEdge(cornerPos[single], cornerVals[single], cornerPos[trio[2]], cornerVals[trio[2]]);
+            pushTri(v0, v1, v2);
+          } else {
+            const a = posIdx[0], b = posIdx[1];
+            const c = negIdx[0], d = negIdx[1];
+            const e0 = interpEdge(cornerPos[a], cornerVals[a], cornerPos[c], cornerVals[c]);
+            const e1 = interpEdge(cornerPos[a], cornerVals[a], cornerPos[d], cornerVals[d]);
+            const e2 = interpEdge(cornerPos[b], cornerVals[b], cornerPos[d], cornerVals[d]);
+            const e3 = interpEdge(cornerPos[b], cornerVals[b], cornerPos[c], cornerVals[c]);
+            pushTri(e0, e1, e2);
+            pushTri(e0, e2, e3);
+          }
+        }
+      }
+    }
+  }
+
+  setMeshBuffers(positions, normals);
+  return touchesBoundary;
+}
+
+// ============================================================
+// 6. LATEX FORMULA FORMATTING
+// ============================================================
+function renderLatex(el, tex) {
+  if (window.katex) {
+    try {
+      katex.render(tex, el, { throwOnError: false, displayMode: false });
+      return;
+    } catch (e) {}
+  }
+  el.textContent = tex;
+}
+
+function buildGeneralLatex(c) {
+  const terms = [
+    { v: c.A, sym: 'x^2' },
+    { v: c.B, sym: 'y^2' },
+    { v: c.C, sym: 'z^2' },
+    { v: c.D, sym: 'xy' },
+    { v: c.E, sym: 'xz' },
+    { v: c.F, sym: 'yz' },
+    { v: c.G, sym: 'x' },
+    { v: c.H, sym: 'y' },
+    { v: c.I, sym: 'z' },
+    { v: c.J, sym: '' }
+  ];
+
+  let out = '';
+  for (const t of terms) {
+    if (Math.abs(t.v) < 1e-6) continue;
+    const neg = t.v < 0;
+    const absV = Math.abs(t.v);
+    const numStr = (t.sym && Math.abs(absV - 1) < 1e-6) ? '' : fmt(absV);
+    if (out === '') {
+      out += (neg ? '-' : '') + numStr + t.sym;
+    } else {
+      out += (neg ? ' - ' : ' + ') + numStr + t.sym;
+    }
+  }
+  if (out === '') out = '0';
+  return out + ' = 0';
+}
+
+// ============================================================
+// 7. UI RENDERING & EVENTS
+// ============================================================
+const presetListEl = document.getElementById('preset-list');
+const paramsContainerEl = document.getElementById('params-container');
+const hudTitleEl = document.getElementById('hud-title');
+const hudBadgeEl = document.getElementById('hud-badge');
+const latexMainEl = document.getElementById('latex-main');
+const latexSubEl = document.getElementById('latex-sub');
+const statusNoteEl = document.getElementById('status-note');
+const modeSubtitleEl = document.getElementById('mode-subtitle');
+const clipWarningEl = document.getElementById('clip-warning');
+
+function renderPresetSidebar() {
+  presetListEl.innerHTML = '';
+
+  const customBtn = document.createElement('button');
+  customBtn.className = 'preset-btn custom-btn' + (state.mode === 'custom' ? ' active' : '');
+  customBtn.innerHTML = `<span>✏️ Побудувати свій</span><span class="preset-tag">10 коеф.</span>`;
+  customBtn.onclick = () => {
+    state.mode = 'custom';
+    renderPresetSidebar();
+    renderRightControls();
+    updateAll();
+  };
+  presetListEl.appendChild(customBtn);
+
+  const groups = [...new Set(PRESETS.map(p => p.group))];
+  for (const grp of groups) {
+    const gTitle = document.createElement('div');
+    gTitle.className = 'group-title';
+    gTitle.textContent = grp;
+    presetListEl.appendChild(gTitle);
+
+    for (const p of PRESETS.filter(x => x.group === grp)) {
+      const btn = document.createElement('button');
+      const isActive = state.mode === 'preset' && state.presetId === p.id;
+      btn.className = 'preset-btn' + (isActive ? ' active' : '');
+      btn.innerHTML = `
+        <span>${p.name}</span>
+        ${p.degenerate ? '<span class="preset-tag deg">виродж.</span>' : ''}
+      `;
+      btn.onclick = () => selectPreset(p.id);
+      presetListEl.appendChild(btn);
+    }
+  }
+}
+
+function selectPreset(id) {
+  state.mode = 'preset';
+  state.presetId = id;
+  const preset = getCurrentPreset();
+  state.paramValues = {};
+  for (const pm of preset.params) {
+    state.paramValues[pm.key] = pm.val;
+  }
+  state.coeffs = preset.toCoeffs(state.paramValues);
+  state.R = preset.autoR(state.paramValues);
+  syncScaleUI();
+  rebuildGuides();
+  renderPresetSidebar();
+  renderRightControls();
+  updateAll();
+}
+
+function renderRightControls() {
+  paramsContainerEl.innerHTML = '';
+
+  if (state.mode === 'preset') {
+    modeSubtitleEl.textContent = 'Налаштування канонічних параметрів';
+    const preset = getCurrentPreset();
+
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    if (preset.params.length === 0) {
+      card.innerHTML = `<div class="info-box">Цей вироджений тип не має вільних числових параметрів. Перейдіть у режим <b>«Побудувати свій»</b>, щоб зсунути або повернути площину в просторі.</div>`;
+    } else {
+      for (const pm of preset.params) {
+        const row = createSliderRow(
+          `Параметр <b>${pm.label}</b>`,
+          state.paramValues[pm.key],
+          pm.min, pm.max, pm.step,
+          false,
+          (newVal) => {
+            const safeVal = Math.max(pm.min, Math.min(pm.max * 2, newVal));
+            state.paramValues[pm.key] = safeVal;
+            state.coeffs = preset.toCoeffs(state.paramValues);
+            updateAll();
+          }
+        );
+        card.appendChild(row);
+      }
+    }
+
+    const toCustomBtn = document.createElement('button');
+    toCustomBtn.className = 'action-btn';
+    toCustomBtn.textContent = 'Редагувати всі коефіцієнти (Свій варіант)';
+    toCustomBtn.onclick = () => {
+      state.mode = 'custom';
+      renderPresetSidebar();
+      renderRightControls();
+      updateAll();
+    };
+    card.appendChild(toCustomBtn);
+    paramsContainerEl.appendChild(card);
+
+  } else {
+    modeSubtitleEl.textContent = 'Повне загальне рівняння 2-го порядку';
+
+    const groups = [
+      {
+        title: 'Квадратичні члени (x², y², z²)',
+        items: [
+          { key: 'A', label: 'A · x²', min: -5, max: 5, step: 0.05 },
+          { key: 'B', label: 'B · y²', min: -5, max: 5, step: 0.05 },
+          { key: 'C', label: 'C · z²', min: -5, max: 5, step: 0.05 }
+        ]
+      },
+      {
+        title: 'Мішані добутки (поворот осей)',
+        items: [
+          { key: 'D', label: 'D · xy', min: -5, max: 5, step: 0.05 },
+          { key: 'E', label: 'E · xz', min: -5, max: 5, step: 0.05 },
+          { key: 'F', label: 'F · yz', min: -5, max: 5, step: 0.05 }
+        ]
+      },
+      {
+        title: 'Лінійні члени (зсув / параболоїди)',
+        items: [
+          { key: 'G', label: 'G · x', min: -10, max: 10, step: 0.1 },
+          { key: 'H', label: 'H · y', min: -10, max: 10, step: 0.1 },
+          { key: 'I', label: 'I · z', min: -10, max: 10, step: 0.1 }
+        ]
+      },
+      {
+        title: 'Вільний член',
+        items: [
+          { key: 'J', label: 'J (константа)', min: -16, max: 16, step: 0.1 }
+        ]
+      }
+    ];
+
+    for (const grp of groups) {
+      const titleEl = document.createElement('div');
+      titleEl.className = 'group-title';
+      titleEl.textContent = grp.title;
+      paramsContainerEl.appendChild(titleEl);
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      for (const item of grp.items) {
+        const row = createSliderRow(
+          item.label,
+          state.coeffs[item.key],
+          item.min, item.max, item.step,
+          true,
+          (newVal) => {
+            state.coeffs[item.key] = newVal;
+            updateAll();
+          }
+        );
+        card.appendChild(row);
+      }
+      paramsContainerEl.appendChild(card);
+    }
+
+    const actionsCard = document.createElement('div');
+    actionsCard.className = 'card';
+    actionsCard.innerHTML = `<div class="group-title" style="margin-top:0;">Швидкі дії</div>`;
+    const btnRow = document.createElement('div');
+    btnRow.className = 'btn-row';
+
+    const zeroAllBtn = document.createElement('button');
+    zeroAllBtn.className = 'action-btn secondary';
+    zeroAllBtn.textContent = 'Обнулити все';
+    zeroAllBtn.onclick = () => {
+      for (const k of Object.keys(state.coeffs)) state.coeffs[k] = 0;
+      renderRightControls();
+      updateAll();
+    };
+
+    const sphereBtn = document.createElement('button');
+    sphereBtn.className = 'action-btn secondary';
+    sphereBtn.textContent = 'Сфера R=2';
+    sphereBtn.onclick = () => {
+      state.coeffs = { A:1, B:1, C:1, D:0,E:0,F:0,G:0,H:0,I:0, J:-4 };
+      renderRightControls();
+      updateAll();
+    };
+
+    const tiltedBtn = document.createElement('button');
+    tiltedBtn.className = 'action-btn secondary';
+    tiltedBtn.textContent = 'Нахилене сідло';
+    tiltedBtn.onclick = () => {
+      state.coeffs = { A:0.5, B:-0.5, C:0, D:1.2, E:0, F:0, G:0, H:0, I:-2, J:0 };
+      renderRightControls();
+      updateAll();
+    };
+
+    const randBtn = document.createElement('button');
+    randBtn.className = 'action-btn secondary';
+    randBtn.textContent = 'Випадкова';
+    randBtn.onclick = () => {
+      const rnd = (s) => Math.round((Math.random()*2 - 1) * s * 10) / 10;
+      state.coeffs = {
+        A: rnd(2), B: rnd(2), C: rnd(2),
+        D: rnd(1.5), E: rnd(1.5), F: rnd(1.5),
+        G: rnd(3), H: rnd(3), I: rnd(3), J: rnd(4)
+      };
+      renderRightControls();
+      updateAll();
+    };
+
+    btnRow.appendChild(zeroAllBtn);
+    btnRow.appendChild(sphereBtn);
+    btnRow.appendChild(tiltedBtn);
+    btnRow.appendChild(randBtn);
+    actionsCard.appendChild(btnRow);
+    paramsContainerEl.appendChild(actionsCard);
+  }
+}
+
+function createSliderRow(labelHtml, initialVal, min, max, step, allowZeroBtn, onChange) {
+  const row = document.createElement('div');
+  row.className = 'slider-row';
+
+  const head = document.createElement('div');
+  head.className = 'slider-head';
+
+  const lbl = document.createElement('span');
+  lbl.className = 'slider-label';
+  lbl.innerHTML = labelHtml;
+
+  const controls = document.createElement('div');
+  controls.className = 'slider-controls';
+
+  const num = document.createElement('input');
+  num.type = 'number';
+  num.className = 'num-input';
+  num.step = step;
+  num.value = Math.round(initialVal * 1000) / 1000;
+
+  const range = document.createElement('input');
+  range.type = 'range';
+  range.min = min;
+  range.max = max;
+  range.step = step;
+  range.value = Math.max(min, Math.min(max, initialVal));
+
+  controls.appendChild(num);
+
+  if (allowZeroBtn) {
+    const zBtn = document.createElement('button');
+    zBtn.className = 'zero-btn';
+    zBtn.textContent = '0';
+    zBtn.title = 'Встановити 0';
+    zBtn.onclick = () => {
+      num.value = 0;
+      range.value = 0;
+      onChange(0);
+    };
+    controls.appendChild(zBtn);
+  }
+
+  head.appendChild(lbl);
+  head.appendChild(controls);
+  row.appendChild(head);
+  row.appendChild(range);
+
+  range.addEventListener('input', () => {
+    const v = parseFloat(range.value);
+    num.value = v;
+    onChange(v);
+  });
+
+  num.addEventListener('change', () => {
+    let v = parseFloat(num.value);
+    if (isNaN(v)) v = 0;
+    range.value = Math.max(min, Math.min(max, v));
+    onChange(v);
+  });
+
+  return row;
+}
+
+function syncScaleUI() {
+  document.getElementById('slider-R').value = state.R;
+  document.getElementById('input-R').value = state.R;
+}
+
+function updateAll() {
+  const cls = classifyQuadric(state.coeffs);
+  const touchesBoundary = buildSurfaceMesh(cls);
+
+  if (state.mode === 'preset') {
+    const preset = getCurrentPreset();
+    hudTitleEl.textContent = preset.name;
+    if (cls.empty) {
+      hudBadgeEl.className = 'badge empty';
+      hudBadgeEl.textContent = 'Порожня множина';
+    } else if (preset.degenerate) {
+      hudBadgeEl.className = 'badge warn';
+      hudBadgeEl.textContent = 'Вироджений випадок';
+    } else {
+      hudBadgeEl.className = 'badge';
+      hudBadgeEl.textContent = 'Канонічний тип';
+    }
+
+    renderLatex(latexMainEl, preset.formulaSym);
+    renderLatex(latexSubEl, '\\text{Поточне: } ' + preset.formulaVal(state.paramValues));
+  } else {
+    hudTitleEl.textContent = cls.name;
+    if (cls.empty) {
+      hudBadgeEl.className = 'badge empty';
+      hudBadgeEl.textContent = 'Порожня множина';
+    } else if (cls.deg) {
+      hudBadgeEl.className = 'badge warn';
+      hudBadgeEl.textContent = 'Розпізнано (виродж.)';
+    } else {
+      hudBadgeEl.className = 'badge';
+      hudBadgeEl.textContent = 'Розпізнано автоматично';
+    }
+
+    renderLatex(latexMainEl, buildGeneralLatex(state.coeffs));
+    renderLatex(latexSubEl, 'Ax^2 + By^2 + Cz^2 + Dxy + Exz + Fyz + Gx + Hy + Iz + J = 0');
+  }
+
+  statusNoteEl.style.display = 'none';
+  if (cls.empty) {
+    statusNoteEl.style.display = 'block';
+    statusNoteEl.textContent = cls.allSpace
+      ? 'Рівняння виконується для всіх точок простору (0 = 0).'
+      : 'Дійсних точок (x, y, z) ∈ ℝ³, що задовольняють рівняння, не існує.';
+  } else if (cls.kind === 'point') {
+    const [px, py, pz] = cls.point;
+    statusNoteEl.style.display = 'block';
+    statusNoteEl.textContent = `Вироджений випадок: єдина дійсна точка (${fmt(px)}, ${fmt(py)}, ${fmt(pz)}).`;
+  } else if (cls.kind === 'line') {
+    statusNoteEl.style.display = 'block';
+    statusNoteEl.textContent = `Вироджений випадок: дійсні точки утворюють пряму в просторі.`;
+  } else if (cls.kind === 'double_plane') {
+    statusNoteEl.style.display = 'block';
+    statusNoteEl.textContent = `Вироджений випадок: дві площини збіглися в одну подвійну площину.`;
+  }
+
+  if (cls.name === 'Еліпсоїд' && touchesBoundary) {
+    clipWarningEl.style.display = 'block';
+  } else {
+    clipWarningEl.style.display = 'none';
+  }
+}
+
+// ============================================================
+// 8. SCALE, VIEW & TOGGLE LISTENERS
+// ============================================================
+const sliderR = document.getElementById('slider-R');
+const inputR = document.getElementById('input-R');
+const sliderRes = document.getElementById('slider-res');
+const resLabel = document.getElementById('res-label');
+
+sliderR.addEventListener('input', () => {
+  state.R = parseFloat(sliderR.value);
+  inputR.value = state.R;
+  rebuildGuides();
+  updateAll();
+});
+
+inputR.addEventListener('change', () => {
+  let v = parseFloat(inputR.value);
+  if (isNaN(v) || v < 0.5) v = 0.5;
+  if (v > 50) v = 50;
+  state.R = v;
+  sliderR.value = Math.min(30, v);
+  rebuildGuides();
+  updateAll();
+});
+
+sliderRes.addEventListener('input', () => {
+  state.res = parseInt(sliderRes.value, 10);
+  resLabel.textContent = `${state.res}³`;
+  updateAll();
+});
+
+document.getElementById('btn-auto-R').onclick = () => {
+  if (state.mode === 'preset') {
+    state.R = getCurrentPreset().autoR(state.paramValues);
+  } else {
+    const cls = classifyQuadric(state.coeffs);
+    if (cls.name === 'Еліпсоїд' && cls.lam) {
+      const minLam = Math.min(...cls.lam);
+      const maxSemi = Math.sqrt(Math.abs(cls.cNorm) / Math.max(minLam, 1e-6));
+      const maxCenter = Math.max(...cls.center.map(Math.abs));
+      state.R = clampR((maxSemi + maxCenter) * 1.3);
+    } else if (cls.kind === 'point' && cls.point) {
+      state.R = clampR(Math.max(4, Math.max(...cls.point.map(Math.abs)) * 1.6));
+    } else {
+      state.R = 5;
+    }
+  }
+  syncScaleUI();
+  rebuildGuides();
+  updateAll();
+};
+
+function setCameraView(x, y, z) {
+  camera.position.set(x, y, z);
+  controls.target.set(0, 0, 0);
+  controls.update();
+}
+document.getElementById('btn-view-iso').onclick = () => setCameraView(10.5, 8.2, 10.5);
+document.getElementById('btn-view-xy').onclick = () => setCameraView(0.01, 16, 0.01);
+document.getElementById('btn-view-xz').onclick = () => setCameraView(16, 0, 0);
+document.getElementById('btn-view-yz').onclick = () => setCameraView(0, 0, 16);
+
+const btnFill = document.getElementById('btn-toggle-fill');
+const btnWire = document.getElementById('btn-toggle-wire');
+const btnAxes = document.getElementById('btn-toggle-axes');
+const btnBox  = document.getElementById('btn-toggle-box');
+
+btnFill.onclick = () => {
+  state.showFill = !state.showFill;
+  surfaceMesh.visible = state.showFill;
+  btnFill.classList.toggle('active', state.showFill);
+};
+btnWire.onclick = () => {
+  state.showWire = !state.showWire;
+  wireMesh.visible = state.showWire;
+  btnWire.classList.toggle('active', state.showWire);
+};
+btnAxes.onclick = () => {
+  state.showAxes = !state.showAxes;
+  guidesGroup.visible = state.showAxes;
+  btnAxes.classList.toggle('active', state.showAxes);
+};
+btnBox.onclick = () => {
+  state.showBox = !state.showBox;
+  boxHelperGroup.visible = state.showBox;
+  btnBox.classList.toggle('active', state.showBox);
+};
+
+window.addEventListener('resize', () => {
+  const w = container.clientWidth;
+  const h = container.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+selectPreset('ellipsoid');
+animate();
+</script>
+</body>
+</html>
