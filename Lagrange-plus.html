@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Безумовний і умовний екстремум</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1d1d1b;--mut:#6b6b66;--card:#fff;--bd:#d9d9d2;--ac:#2a6fdb;--hl:#fff6d6;--ok:#16a34a;--er:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--fg:#ececea;--mut:#9a9a94;--card:#222427;--bd:#3a3c40;--ac:#6ea3ff;--hl:#3a3520}}
+:root[data-theme="dark"]{--bg:#17181a;--fg:#ececea;--mut:#9a9a94;--card:#222427;--bd:#3a3c40;--ac:#6ea3ff;--hl:#3a3520}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:18px;margin:0 0 6px}
+#wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;padding:12px;max-width:1300px;margin:auto}
+#wrap>*{min-width:0}
+@media(max-width:820px){#wrap{grid-template-columns:minmax(0,1fr)}}
+#view{position:relative;height:520px;border:1px solid var(--bd);border-radius:10px;background:var(--card);touch-action:none;overflow:hidden}
+@media(max-width:820px){#view{height:360px}}
+#view canvas{display:block;width:100%;height:100%}
+#leg{position:absolute;left:8px;top:8px;font-size:12px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;opacity:.95}
+#leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+#cb{position:absolute;right:8px;top:8px;bottom:8px;width:60px;display:flex;gap:4px;font-size:11px;pointer-events:none}
+#cbar{width:10px;border-radius:5px;border:1px solid var(--bd);background:linear-gradient(to top,#3236a0,#3399db,#59cc73,#f2d94d,#d93326)}
+#cbl{display:flex;flex-direction:column;justify-content:space-between;color:var(--fg)}
+#panel{border:1px solid var(--bd);border-radius:10px;background:var(--card);padding:10px;display:flex;flex-direction:column;max-height:640px;overflow-y:auto}
+#steps{overflow-y:auto;flex:1;min-height:200px}
+details{border:1px solid var(--bd);border-radius:8px;padding:6px 10px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:700}
+.st{padding:6px 8px;border-radius:8px;margin-bottom:6px;border:1px solid transparent;display:none}
+.st.cur{background:var(--hl);border-color:var(--bd)}
+.hd{font-weight:700;margin-bottom:6px}
+mjx-container[display="true"]{margin:.5em 0 !important;overflow-x:auto;overflow-y:hidden}
+.mut{color:var(--mut);font-size:13px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+button,select,input[type=text],input[type=number]{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+button{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button:disabled{opacity:.4;cursor:default}
+button.tab{border-radius:8px 8px 0 0}button.tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.sl{display:flex;gap:8px;align-items:center;margin-top:4px;font-size:13px}.sl span{min-width:110px}.sl input{flex:1;min-width:0}.sl b{min-width:48px;text-align:right}
+.ck{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:13px}
+.rw{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap}.rw input{width:76px}
+.rw.ok input,.rw.ok select{border-color:var(--ok)}.rw.bad input,.rw.bad select{border-color:var(--er)}
+#fb{margin-top:6px;min-height:20px}
+</style></head><body>
+<div id="wrap">
+ <div><h1>Безумовні та умовні екстремуми функції двох змінних</h1>
+ <div id="tabs"><button class="tab on" data-m="ex">Приклади</button><button class="tab" data-m="task">Індивідуальне завдання</button><button class="tab" data-m="tr">Тренажер</button></div>
+ <div class="mut" id="task" style="margin-bottom:6px"></div>
+ <div id="view"><div id="leg"></div><div id="cb"><div id="cbar"></div><div id="cbl"></div></div></div>
+ <div id="ctrl"></div>
+ <div class="mut" style="margin-top:4px">Обертання — мишею/пальцем, масштаб — колесом. Суцільна поверхня закриває точки на її зворотному боці: зменште її непрозорість. Кліпінг обрізає поверхню за висотою (плато сірого кольору).</div></div>
+ <div id="panel">
+  <div id="pEx">
+   <details><summary>Метод множників Лагранжа</summary>
+   <p>Знайти екстремуми \(f(x,y)\) за умови \(\varphi(x,y)=0\). Функція Лагранжа \(L=f+\lambda\varphi\); необхідна умова: \(L'_x=0,\ L'_y=0,\ \varphi=0\). Виключивши \(\lambda\): \(f'_x\varphi'_y=f'_y\varphi'_x\) (\(\nabla f\parallel\nabla\varphi\)).</p>
+   <p>Безумовні екстремуми: \(f'_x=f'_y=0\); тип — за \(\Delta=f''_{xx}f''_{yy}-(f''_{xy})^2\).</p></details>
+   <div class="bar" style="margin:0 0 8px"><select id="exsel"></select></div>
+   <div id="steps"></div>
+   <div class="bar"><button id="bk">← Назад</button><button id="nx" class="p">Далі →</button><span class="mut" id="cnt"></span></div>
+  </div>
+  <div id="pTask" style="display:none">
+   <div class="bar" style="margin:0 0 8px"><label>Варіант (прізвище): <input type="text" id="seed" placeholder="Прізвище" style="width:170px"></label><button id="sgo">Відтворити</button><button id="snew" class="p">Новий варіант</button></div>
+   <div id="tkt"></div>
+  </div>
+  <div id="pTr" style="display:none">
+   <div class="bar" style="margin:0 0 8px"><button id="tnew" class="p">Нова задача</button><span class="mut" id="tsc"></span></div>
+   <div id="trb"></div>
+  </div>
+ </div>
+</div>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"none"}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const fm=v=>String(+(+v).toFixed(3));
+const q=v=>{for(let d=1;d<=6;d++){const n=Math.round(v*d);if(Math.abs(n/d-v)<1e-9)return d===1?""+(n||0):`${n<0?"-":""}\\frac{${Math.abs(n)}}{${d}}`}return fm(v)};
+const sh=(v,u)=>u===0?v:`(${v} ${u>0?"-":"+"} ${Math.abs(u)})`;
+const tm=(c,t)=>` ${c<0?"-":"+"} ${Math.abs(c)===1?"":Math.abs(c)}${t}`;
+const lead=s=>s.trim().replace(/^\+ /,"");
+const rng=seed=>{let s=seed>>>0;const r=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};r.p=A=>A[Math.floor(r()*A.length)];return r};
+const typeName={min:"локальний мінімум",max:"локальний максимум",saddle:"сідлова точка"};
+const conC=(cx,cy,r)=>{const X=sh("x",cx),Y=sh("y",cy);return{t:"c",cx,cy,r,phiT:`${X}^2+${Y}^2-${r*r}`,phxT:`2${X}`,phyT:`2${Y}`}};
+const conL=c=>({t:"l",c,phiT:`x+y-${q(c)}`,phxT:"1",phyT:"1"});
+/* ---- приклади ---- */
+const S2=Math.SQRT1_2,S3=Math.sqrt(3)/2;
+const EXS=[
+{name:"1. Гіперболічний параболоїд z=x²−y² (сідло)",tex:"x^2-y^2",f:(x,y)=>x*x-y*y,fx:(x,y)=>2*x,fy:(x,y)=>-2*y,fxx:()=>2,fxy:()=>0,fyy:()=>-2,fxT:"2x",fyT:"-2y",fxxT:"2",fxyT:"0",fyyT:"-2",pts:[[0,0]],con:conC(0,0,3),cpts:[[3,0,"max"],[-3,0,"max"],[0,3,"min"],[0,-3,"min"]],Rg:4.5},
+{name:"2. z=x³+y³−3xy (сідло + мінімум, без максимуму)",tex:"x^3+y^3-3xy",f:(x,y)=>x**3+y**3-3*x*y,fx:(x,y)=>3*x*x-3*y,fy:(x,y)=>3*y*y-3*x,fxx:(x)=>6*x,fxy:()=>-3,fyy:(x,y)=>6*y,fxT:"3x^2-3y",fyT:"3y^2-3x",fxxT:"6x",fxyT:"-3",fyyT:"6y",pts:[[0,0],[1,1]],con:conL(1),cpts:[[.5,.5,"min"]],Rg:2.5},
+{name:"3. z=x³−3xy² (мавпяче сідло, Δ=0)",tex:"x^3-3xy^2",f:(x,y)=>x**3-3*x*y*y,fx:(x,y)=>3*x*x-3*y*y,fy:(x,y)=>-6*x*y,fxx:(x)=>6*x,fxy:(x,y)=>-6*y,fyy:(x)=>-6*x,fxT:"3x^2-3y^2",fyT:"-6xy",fxxT:"6x",fxyT:"-6y",fyyT:"-6x",pts:[[0,0]],deg:{type:"saddle",note:"Δ=0 — тест Гессе нічого не каже. У полярних координатах f=r³cos3θ: на будь-якому колі навколо (0;0) знак f змінюється 6 разів, а f(0;0)=0. Отже, екстремуму немає — мавпяче сідло (три «підйоми» і три «западини»)."},con:conC(0,0,2),cpts:[[2,0,"max"],[-1,2*S3,"max"],[-1,-2*S3,"max"],[-2,0,"min"],[1,2*S3,"min"],[1,-2*S3,"min"]],Rg:3},
+{name:"4. z=x³−3x+y³−3y (max, min, 2 сідла)",tex:"x^3-3x+y^3-3y",f:(x,y)=>x**3-3*x+y**3-3*y,fx:(x)=>3*x*x-3,fy:(x,y)=>3*y*y-3,fxx:(x)=>6*x,fxy:()=>0,fyy:(x,y)=>6*y,fxT:"3x^2-3",fyT:"3y^2-3",fxxT:"6x",fxyT:"0",fyyT:"6y",pts:[[1,1],[-1,-1],[1,-1],[-1,1]],con:conL(2),cpts:[[1,1,"min"]],Rg:3},
+{name:"5. z=xy(1−x−y) (максимум і три сідла)",tex:"xy(1-x-y)",f:(x,y)=>x*y*(1-x-y),fx:(x,y)=>y-2*x*y-y*y,fy:(x,y)=>x-x*x-2*x*y,fxx:(x,y)=>-2*y,fxy:(x,y)=>1-2*x-2*y,fyy:(x)=>-2*x,fxT:"y(1-2x-y)",fyT:"x(1-x-2y)",fxxT:"-2y",fxyT:"1-2x-2y",fyyT:"-2x",pts:[[0,0],[1,0],[0,1],[1/3,1/3]],con:conL(.5),cpts:[[.25,.25,"max"]],Rg:2},
+{name:"6. z=x⁴+y⁴−2x²−2y² (4 min, 1 max, 4 сідла)",tex:"x^4+y^4-2x^2-2y^2",f:(x,y)=>x**4+y**4-2*x*x-2*y*y,fx:(x)=>4*x**3-4*x,fy:(x,y)=>4*y**3-4*y,fxx:(x)=>12*x*x-4,fxy:()=>0,fyy:(x,y)=>12*y*y-4,fxT:"4x^3-4x",fyT:"4y^3-4y",fxxT:"12x^2-4",fxyT:"0",fyyT:"12y^2-4",pts:[0,1,-1].flatMap(a=>[0,1,-1].map(b=>[a,b])),con:conC(0,0,2),cpts:[[Math.SQRT2,Math.SQRT2,"min"],[-Math.SQRT2,Math.SQRT2,"min"],[Math.SQRT2,-Math.SQRT2,"min"],[-Math.SQRT2,-Math.SQRT2,"min"],[2,0,"max"],[-2,0,"max"],[0,2,"max"],[0,-2,"max"]],Rg:3},
+{name:"7. z=√(1+x²+y²) (пола двопорожнинного гіперболоїда)",tex:"\\sqrt{1+x^2+y^2}",f:(x,y)=>Math.sqrt(1+x*x+y*y),fx:(x,y)=>x/Math.sqrt(1+x*x+y*y),fy:(x,y)=>y/Math.sqrt(1+x*x+y*y),fxx:(x,y)=>(1+y*y)/(1+x*x+y*y)**1.5,fxy:(x,y)=>-x*y/(1+x*x+y*y)**1.5,fyy:(x,y)=>(1+x*x)/(1+x*x+y*y)**1.5,fxT:"\\frac{x}{\\sqrt{1+x^2+y^2}}",fyT:"\\frac{y}{\\sqrt{1+x^2+y^2}}",fxxT:"\\frac{1+y^2}{(1+x^2+y^2)^{3/2}}",fxyT:"-\\frac{xy}{(1+x^2+y^2)^{3/2}}",fyyT:"\\frac{1+x^2}{(1+x^2+y^2)^{3/2}}",pts:[[0,0]],con:conL(2),cpts:[[1,1,"min"]],Rg:4},
+{name:"8. z=x⁴+y⁴ (вироджений мінімум, Δ=0)",tex:"x^4+y^4",f:(x,y)=>x**4+y**4,fx:(x)=>4*x**3,fy:(x,y)=>4*y**3,fxx:(x)=>12*x*x,fxy:()=>0,fyy:(x,y)=>12*y*y,fxT:"4x^3",fyT:"4y^3",fxxT:"12x^2",fxyT:"0",fyyT:"12y^2",pts:[[0,0]],deg:{type:"min",note:"Δ=0 — тест Гессе не вирішує. Але f=x⁴+y⁴≥0=f(0;0) для всіх (x;y), тому (0;0) — мінімум (навіть абсолютний)."},con:conL(2),cpts:[[1,1,"min"]],Rg:2.5}
+];
+/* ---- генератори (відповіді раціональні за конструкцією, Лагранж розв'язується вручну) ---- */
+function famA(R){let a,b,sa,sb;do{a=R.p([1,2,3]);b=R.p([1,2,3]);sa=R.p([1,-1]);sb=R.p([1,-1])}while(sa===sb&&a===b);
+ const x0=R.p([-2,-1,0,1,2]),y0=R.p([-2,-1,0,1,2]),c=R.p([-3,-2,-1,0,1,2,3]),r=R.p([2,3]),A=sa*a,B=sb*b,X=sh("x",x0),Y=sh("y",y0);
+ const va=A*r*r+c,vb=B*r*r+c,ta=va>vb?"max":"min",tb=va>vb?"min":"max";
+ return{tex:lead(tm(A,X+"^2")+tm(B,Y+"^2")+(c?` ${c<0?"-":"+"} ${Math.abs(c)}`:"")),f:(x,y)=>A*(x-x0)**2+B*(y-y0)**2+c,fx:(x)=>2*A*(x-x0),fy:(x,y)=>2*B*(y-y0),fxx:()=>2*A,fxy:()=>0,fyy:()=>2*B,
+ fxT:`${2*A}${X}`,fyT:`${2*B}${Y}`,fxxT:`${2*A}`,fxyT:"0",fyyT:`${2*B}`,pts:[[x0,y0]],con:conC(x0,y0,r),
+ cpts:[[x0+r,y0,ta],[x0-r,y0,ta],[x0,y0+r,tb],[x0,y0-r,tb]],Rg:Math.max(Math.abs(x0),Math.abs(y0))+r+1.5}}
+function famB(R){const s=R.p([1,2]),t=R.p([1,2]),k=R.p([1,2,3]),x=(k*k+s*s-t*t)/(2*k);
+ return{tex:`x^3+y^3-${3*s*s}x-${3*t*t}y`,f:(X,Y)=>X**3+Y**3-3*s*s*X-3*t*t*Y,fx:(X)=>3*X*X-3*s*s,fy:(X,Y)=>3*Y*Y-3*t*t,fxx:(X)=>6*X,fxy:()=>0,fyy:(X,Y)=>6*Y,
+ fxT:`3x^2-${3*s*s}`,fyT:`3y^2-${3*t*t}`,fxxT:"6x",fxyT:"0",fyyT:"6y",pts:[[s,t],[-s,-t],[s,-t],[-s,t]],con:conL(k),cpts:[[x,k-x,"min"]],Rg:4.5}}
+const cls=(o,p)=>{const a=o.fxx(...p),b=o.fxy(...p),c=o.fyy(...p),D=a*c-b*b,dg=Math.abs(D)<1e-9;return{a,b,c,D,dg,t:dg?(o.deg?o.deg.type:"saddle"):D<0?"saddle":a>0?"min":"max"}};
+const pf=p=>`(${q(p[0])};\\,${q(p[1])})`;
+function exSteps(o){const I=s=>`\\(${s}\\)`,E=s=>`\\[${s}\\]`,line=o.con.t==="l";
+ return[
+ {h:"Умова",t:`Поверхня ${I("z=f(x,y)="+o.tex)}. Умова зв’язку: ${I(o.con.phiT+"=0")} (${line?"вертикальна площина":"вертикальний циліндр"} над кривою).`},
+ {h:"Частинні похідні",t:E(`f'_x=${o.fxT},\\qquad f'_y=${o.fyT}`)},
+ {h:"Критичні точки (f'_x=f'_y=0)",t:o.pts.map(p=>I(`${pf(p)},\\ z=${q(o.f(...p))}`)).join("<br>")},
+ {h:"Природа кожної точки (матриця Гессе)",t:E(`H=\\begin{pmatrix}f''_{xx}&f''_{xy}\\\\f''_{xy}&f''_{yy}\\end{pmatrix}=\\begin{pmatrix}${o.fxxT}&${o.fxyT}\\\\${o.fxyT}&${o.fyyT}\\end{pmatrix}`)+o.pts.map((p,i)=>{const c=cls(o,p);return`<div style="margin:6px 0">${I("P_{"+(i+1)+"}"+pf(p))}: ${I(`H=\\begin{pmatrix}${q(c.a)}&${q(c.b)}\\\\${q(c.b)}&${q(c.c)}\\end{pmatrix},\\ \\Delta=\\det H=f''_{xx}f''_{yy}-(f''_{xy})^2=${q(c.D)}`)} → <b>${typeName[c.t]}</b>, ${I("z="+q(o.f(...p)))}${c.dg&&o.deg?`<br><span class="mut">${o.deg.note}</span>`:""}</div>`}).join("")+`<div class="mut">\\(\\Delta\\lt0\\) — сідло; \\(\\Delta\\gt0\\) і \\(f''_{xx}\\gt0\\) — мінімум; \\(\\Delta\\gt0\\) і \\(f''_{xx}\\lt0\\) — максимум; \\(\\Delta=0\\) — тест не вирішує.</div>`},
+ {h:"Умовний екстремум: система Лагранжа",t:`${E(`L=f+\\lambda\\varphi=${o.tex}+\\lambda\\left(${o.con.phiT}\\right)`)}${E(`L'_x=f'_x+\\lambda\\left(${o.con.phxT}\\right)=0,\\quad L'_y=f'_y+\\lambda\\left(${o.con.phyT}\\right)=0,\\quad \\varphi=0`)}Виключаємо ${I("\\lambda")}: ${I("f'_x\\varphi'_y=f'_y\\varphi'_x")}, разом із ${I("\\varphi=0")} — це система з двох рівнянь.`},
+ {h:"Умовні екстремальні точки",t:o.cpts.map((p,i)=>I(`Q_{${i+1}}${pf(p)},\\ z=${q(o.f(p[0],p[1]))}`)+` — <b>умовний ${p[2]==="max"?"максимум":"мінімум"}</b>`).join("<br>")+`<div class="mut" style="margin-top:6px">${line?"Підстановка \\(y=c-x\\) зводить задачу до функції однієї змінної; знак її другої похідної визначає тип.":"Коло замкнене й обмежене: за теоремою Вейєрштрасса max і min існують; тип — порівняння значень f у знайдених точках."}</div>`}
+ ]}
+/* ---- 3D ---- */
+const view=$("view"),ren=new THREE.WebGLRenderer({antialias:true});view.prepend(ren.domElement);
+const cam=new THREE.PerspectiveCamera(45,1,.1,300);cam.up.set(0,0,1);
+const sc=new THREE.Scene(),gS=new THREE.Group(),gL=new THREE.Group(),gC=new THREE.Group(),gP=new THREE.Group(),gQ=new THREE.Group(),gA=new THREE.Group();
+{const d1=new THREE.DirectionalLight(0xffffff,.8),d2=new THREE.DirectionalLight(0xffffff,.4);d1.position.set(5,-8,10);d2.position.set(-6,6,3);sc.add(new THREE.AmbientLight(0xffffff,.6),d1,d2,gS,gL,gC,gP,gQ,gA)}
+function syncBg(){let c=new THREE.Color(0xffffff);try{c=new THREE.Color(getComputedStyle(view).backgroundColor)}catch(e){}ren.setClearColor(c,1)}
+syncBg();matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>setTimeout(syncBg,50));
+new MutationObserver(()=>setTimeout(syncBg,50)).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+let th=.9,ph=1.1,dist=17;
+function resize(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;ren.setPixelRatio(Math.min(devicePixelRatio||1,2));ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(view);
+const place=()=>{cam.position.set(dist*Math.sin(ph)*Math.cos(th),dist*Math.sin(ph)*Math.sin(th),dist*Math.cos(ph));cam.lookAt(0,0,0)};
+let drag=null;
+view.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];view.setPointerCapture(e.pointerId)});
+view.addEventListener("pointermove",e=>{if(!drag)return;th-=(e.clientX-drag[0])*.008;ph=Math.min(3,Math.max(.1,ph-(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY]});
+view.addEventListener("pointerup",()=>drag=null);view.addEventListener("pointercancel",()=>drag=null);
+view.addEventListener("wheel",e=>{e.preventDefault();dist=Math.min(70,Math.max(5,dist*(1+e.deltaY*.001)))},{passive:false});
+function clear(g){while(g.children.length){const o=g.children[0];g.remove(o);o.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material){if(x.material.map)x.material.map.dispose();x.material.dispose()}})}}
+const CM=[[0,[.19,.21,.63]],[.25,[.2,.6,.86]],[.5,[.35,.8,.45]],[.75,[.95,.85,.3]],[1,[.85,.2,.15]]];
+function cmap(t){t=Math.min(1,Math.max(0,t));for(let i=1;i<CM.length;i++)if(t<=CM[i][0]){const[a,A]=CM[i-1],[b,B]=CM[i],u=(t-a)/(b-a);return A.map((v,k)=>v+(B[k]-v)*u)}return CM[4][1]}
+const NG=60;let cur=null,Zg=null,fmin=0,fmax=1,SPEC={};
+function ctrlInit(){const sl=(id,l,mn,mx,st,v)=>`<label class="sl"><span>${l}</span><input id="${id}" type="range" min="${mn}" max="${mx}" step="${st}" value="${v}"><b id="${id}v"></b></label>`;
+ $("ctrl").innerHTML=sl("op1","Поверхня, %",0,100,1,100)+sl("op2","Умова (площина/циліндр), %",0,100,1,70)+sl("zk","Масштаб z",.2,2.5,.05,1)+sl("lo","Кліпінг z: знизу",0,1,.001,0)+sl("hi","Кліпінг z: зверху",0,1,.001,1)+sl("nl","Кількість рівнів",3,30,1,12)+
+ `<div class="ck"><label><input type="checkbox" id="cC" checked> висотна розфарбовка</label><label><input type="checkbox" id="cS" checked> лінії рівня на поверхні</label><label><input type="checkbox" id="cF"> лінії рівня на площині xy (дно)</label><label><input type="checkbox" id="cA"> координатні осі з поділками</label></div>`;
+ for(const id of["op1","op2"])$(id).addEventListener("input",applyOp);
+ for(const id of["zk","lo","hi","nl","cC","cS","cF","cA"])$(id).addEventListener("input",build)}
+function load(o){cur=o;const N=NG,Rg=o.Rg;Zg=[];let all=[];
+ for(let i=0;i<=N;i++){const r=[];for(let j=0;j<=N;j++){const z=o.f(-Rg+2*Rg*i/N,-Rg+2*Rg*j/N);r.push(z);all.push(z)}Zg.push(r)}
+ all.sort((a,b)=>a-b);fmin=all[0];fmax=all[all.length-1];
+ let lo=all[Math.floor(.03*all.length)],hi=all[Math.floor(.97*all.length)-1];
+ const ex=[...o.pts,...(o.cpts||[])].map(p=>o.f(p[0],p[1]));lo=Math.min(lo,...ex);hi=Math.max(hi,...ex);const pad=.06*(hi-lo||1);lo-=pad;hi+=pad;
+ for(const id of["lo","hi"]){const e=$(id);e.min=fmin;e.max=fmax;e.step=(fmax-fmin)/1000||1e-3}
+ $("lo").value=Math.max(fmin,lo);$("hi").value=Math.min(fmax,hi);$("zk").value=1;dist=17;build()}
+const ns=(span,n)=>{const r=span/n,p=10**Math.floor(Math.log10(r)),m=r/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p};
+function label(txt,color,h){const c=document.createElement("canvas");c.width=128;c.height=64;const g=c.getContext("2d");g.font="bold 34px sans-serif";g.fillStyle=color;g.textAlign="center";g.textBaseline="middle";g.fillText(txt,64,32);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(h*2,h,1);sp.renderOrder=6;return sp}
+function axes(Rg,lo,hi,T){const col=getComputedStyle(document.body).color,V=(x,y,z)=>new THREE.Vector3(x,y,z),sg=[],z0=Math.min(hi,Math.max(lo,0)),tk=.12;
+ const add=(t,p,o,h)=>{const l=label(t,col,h||.5);l.position.copy(p).add(o);gA.add(l)};
+ sg.push(T(-Rg,0,z0),T(Rg,0,z0),T(0,-Rg,z0),T(0,Rg,z0),T(0,0,lo),T(0,0,hi));
+ add("x",T(Rg,0,z0),V(.6,0,0),.7);add("y",T(0,Rg,z0),V(0,.6,0),.7);add("z",T(0,0,hi),V(0,0,.6),.7);
+ const sx=ns(2*Rg,8);
+ for(let v=Math.ceil(-Rg/sx-1e-9)*sx;v<=Rg+1e-9;v+=sx){const w=+v.toFixed(6);if(!w)continue;
+  let p=T(w,0,z0);sg.push(p.clone().add(V(0,-tk,0)),p.clone().add(V(0,tk,0)));add(fm(w),p,V(0,-.65,0));
+  p=T(0,w,z0);sg.push(p.clone().add(V(-tk,0,0)),p.clone().add(V(tk,0,0)));add(fm(w),p,V(-.65,0,0))}
+ const sz=ns(hi-lo,6);
+ for(let v=Math.ceil(lo/sz-1e-9)*sz;v<=hi+1e-9;v+=sz){const w=+v.toFixed(6),p=T(0,0,w);sg.push(p.clone().add(V(-tk,0,0)),p.clone().add(V(tk,0,0)));add(fm(w),p,V(-.7,0,0))}
+ const ln=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(sg),new THREE.LineBasicMaterial({color:col,depthTest:false}));ln.renderOrder=5;gA.add(ln)}
+function build(){const o=cur;if(!o)return;[gS,gL,gC,gP,gQ,gA].forEach(clear);
+ const N=NG,Rg=o.Rg;let lo=+$("lo").value,hi=+$("hi").value;if(lo>hi)[lo,hi]=[hi,lo];if(hi-lo<1e-6)hi=lo+1e-6;
+ const zk=+$("zk").value,zm=(lo+hi)/2,zs=5/(hi-lo)*zk,xs=5/Rg,T=(x,y,z)=>new THREE.Vector3(x*xs,y*xs,(z-zm)*zs);
+ $("lov").textContent=fm(lo);$("hiv").textContent=fm(hi);$("zkv").textContent=zk.toFixed(2);$("nlv").textContent=$("nl").value;
+ const V=[],Cc=[],idx=[],useC=$("cC").checked;
+ for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){const z=Zg[i][j],c0=Math.min(hi,Math.max(lo,z)),p=T(-Rg+2*Rg*i/N,-Rg+2*Rg*j/N,c0);V.push(p.x,p.y,p.z);
+  let c=useC?cmap((c0-lo)/(hi-lo)):[.23,.51,.96];if(z<lo||z>hi)c=c.map(v=>v*.35+.5*.65);Cc.push(...c)}
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){const k=i*(N+1)+j;idx.push(k,k+1,k+N+1,k+1,k+N+2,k+N+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(V,3));g.setAttribute("color",new THREE.Float32BufferAttribute(Cc,3));g.setIndex(idx);g.computeVertexNormals();
+ SPEC.s=new THREE.Mesh(g,new THREE.MeshPhongMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,shininess:40,specular:0x333333}));gS.add(SPEC.s);
+ /* ізолінії: marching squares */
+ const n=+$("nl").value,seg=[],fl=[];
+ for(let k=1;k<=n;k++){const lv=lo+(hi-lo)*k/(n+1);
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const a=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],pt=[];
+   for(let e=0;e<4;e++){const[p1,p2]=[a[e],a[(e+1)%4]],v1=Zg[p1[0]][p1[1]],v2=Zg[p2[0]][p2[1]];if((v1<lv)!==(v2<lv)){const u=(lv-v1)/(v2-v1);pt.push([-Rg+2*Rg*(p1[0]+(p2[0]-p1[0])*u)/N,-Rg+2*Rg*(p1[1]+(p2[1]-p1[1])*u)/N])}}
+   if(pt.length===2||pt.length===4)for(let m=0;m<pt.length;m+=2){const A=pt[m],B=pt[m+1];seg.push(T(A[0],A[1],lv+.012*(hi-lo)),T(B[0],B[1],lv+.012*(hi-lo)));fl.push(T(A[0],A[1],lo),T(B[0],B[1],lo))}}}
+ const lm=new THREE.LineBasicMaterial({color:0x111111,transparent:true,opacity:.55});
+ if($("cS").checked){gL.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg),lm))}
+ if($("cF").checked){gL.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(fl),lm.clone()))}
+ /* крива зв'язку: стрічка (площина/циліндр) + труба на поверхні */
+ const cp=[],c=o.con;
+ if(c.t==="c"){for(let i=0;i<=160;i++){const t=i/160*2*Math.PI;cp.push([c.cx+c.r*Math.cos(t),c.cy+c.r*Math.sin(t)])}}
+ else{const a=Math.max(-Rg,c.c-Rg),b=Math.min(Rg,c.c+Rg);for(let i=0;i<=80;i++){const x=a+(b-a)*i/80;cp.push([x,c.c-x])}}
+ const rv=[],ri=[];cp.forEach(([x,y],i)=>{const a=T(x,y,lo),b=T(x,y,hi);rv.push(a.x,a.y,a.z,b.x,b.y,b.z);if(i<cp.length-1)ri.push(2*i,2*i+1,2*i+2,2*i+1,2*i+3,2*i+2)});
+ const rg=new THREE.BufferGeometry();rg.setAttribute("position",new THREE.Float32BufferAttribute(rv,3));rg.setIndex(ri);
+ SPEC.r=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0xf59e0b,side:THREE.DoubleSide,transparent:true,depthWrite:false}));SPEC.r.renderOrder=2;gC.add(SPEC.r);
+ const tp=cp.map(([x,y])=>T(x,y,Math.min(hi,Math.max(lo,o.f(x,y))))).map(v=>v.add(new THREE.Vector3(0,0,.04)));
+ gC.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tp,false),240,.05,6,false),new THREE.MeshBasicMaterial({color:0xe11d48})));
+ const ball=(col,p)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.17,20,14),new THREE.MeshPhongMaterial({color:col}));const z=Math.min(hi,Math.max(lo,o.f(p[0],p[1])));m.position.copy(T(p[0],p[1],z)).add(new THREE.Vector3(0,0,.08));return m};
+ const TC={min:0x16a34a,max:0xdc2626,saddle:0xeab308};
+ o.pts.forEach(p=>gP.add(ball(TC[cls(o,p).t],p)));(o.cpts||[]).forEach(p=>gQ.add(ball(p[2]==="max"?0xdc2626:0x7c3aed,p)));
+ $("cbl").innerHTML=[1,.75,.5,.25,0].map(u=>`<span>${fm(lo+(hi-lo)*u)}</span>`).join("");
+ $("cbar").style.opacity=useC?1:.2;
+ $("leg").innerHTML=`<div><i style="background:#16a34a"></i>локальний мін</div><div><i style="background:#dc2626"></i>локальний макс</div><div><i style="background:#eab308"></i>сідло / Δ=0</div><div><i style="background:#e11d48"></i>крива зв’язку на поверхні</div><div><i style="background:#7c3aed"></i>умовний мін · <i style="background:#dc2626"></i>макс</div>`;
+ if($("cA").checked)axes(Rg,lo,hi,T);
+ applyOp();applyVis()}
+function applyOp(){const a=+$("op1").value,b=+$("op2").value;$("op1v").textContent=a+"%";$("op2v").textContent=b+"%";
+ if(SPEC.s){const m=SPEC.s.material;m.transparent=a<100;m.depthWrite=a>=100;m.opacity=a/100;m.needsUpdate=true;SPEC.s.visible=a>0}
+ if(SPEC.r){const m=SPEC.r.material;m.opacity=b/100;SPEC.r.visible=b>0}}
+let VS={p:false,q:false};
+function applyVis(){gP.visible=VS.p;gQ.visible=VS.q}
+(function loop(){requestAnimationFrame(loop);place();ren.render(sc,cam)})();
+/* ---- вкладки ---- */
+let mode="ex",step=0,SS=[],els=[];
+const tex=el=>{if(window.MathJax&&MathJax.startup&&MathJax.typesetPromise)MathJax.startup.promise.then(()=>MathJax.typesetPromise([el]))};
+function setTask(o,extra){const t=$("task");t.innerHTML=`\\(z=${o.tex}\\); умова \\(${o.con.phiT}=0\\)`+(extra||"");tex(t)}
+function tab(m){mode=m;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+ $("pEx").style.display=m==="ex"?"":"none";$("pTask").style.display=m==="task"?"":"none";$("pTr").style.display=m==="tr"?"":"none";
+ if(m==="ex")exLoad(+$("exsel").value);else if(m==="task")taskLoad($("seed").value||"1");else{if(!tr.o)trNew();else{load(tr.o);setTask(tr.o);trVis()}}}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>tab(b.dataset.m));
+/* приклади */
+$("exsel").innerHTML=EXS.map((e,i)=>`<option value="${i}">${e.name}</option>`).join("");
+$("exsel").onchange=()=>exLoad(+$("exsel").value);
+function exLoad(i){const o=EXS[i];load(o);step=0;SS=exSteps(o);setTask(o);
+ $("steps").innerHTML=SS.map((s,k)=>`<div class="st"><div class="hd">${k+1}. ${s.h}</div>${s.t}</div>`).join("");els=[...$("steps").children];tex($("steps"));exShow()}
+function exShow(){VS.p=step>=2;VS.q=step>=4;applyVis();els.forEach((e,i)=>{e.style.display=i<=step?"block":"none";e.classList.toggle("cur",i===step)});
+ $("steps").scrollTop=$("steps").scrollHeight;$("bk").disabled=step===0;$("nx").disabled=step===SS.length-1;$("cnt").textContent=`${step+1}/${SS.length}`}
+$("bk").onclick=()=>{step--;exShow()};$("nx").onclick=()=>{step++;exShow()};
+/* індивідуальне завдання: лише сцена */
+function genObj(seed){const R=rng(seed*7919+13);return R.p([famA,famB])(R)}
+const hs=v=>{v=String(v).trim().toLowerCase().replace(/\s+/g,"");if(!v)return 1;if(/^\d+$/.test(v))return+v||1;let h=2166136261;for(const ch of v){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return(h>>>0)%99999+1};
+function taskLoad(name){const seed=hs(name),o=genObj(seed);$("seed").value=name;load(o);VS.p=false;VS.q=false;applyVis();setTask(o);
+ $("tkt").innerHTML=`<p><b>Варіант: ${name} (код ${seed}).</b> На сцені — поверхня \\(z=f(x,y)=${o.tex}\\) та вертикальна ${o.con.t==="c"?"циліндрична поверхня":"площина"} над кривою \\(${o.con.phiT}=0\\).</p><p>Знайти:</p><ol><li>усі локальні <b>безумовні</b> екстремуми функції \\(f\\) та визначити тип кожної критичної точки;</li><li><b>умовні</b> екстремуми \\(f\\) при умові \\(${o.con.phiT}=0\\) методом множників Лагранжа.</li></ol><p class="mut">Підказка для роботи зі сценою: вимкніть висотну розфарбовку/ізолінії, змініть кліпінг, щоб краще роздивитися поверхню.</p>`;tex($("tkt"))}
+$("sgo").onclick=()=>taskLoad($("seed").value);$("snew").onclick=()=>taskLoad(String(1+Math.floor(Math.random()*99999)));
+/* тренажер */
+let tr={o:null,steps:[],i:0,score:0,att:0,passed:false,hint:false};
+const srt=A=>[...A].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+const pnum=s=>{s=String(s).trim().replace(",",".");const m=s.match(/^(-?[\d.]+)\/([\d.]+)$/);return m?+m[1]/+m[2]:(s===""?NaN:+s)};
+function trSteps(o){const P=srt(o.pts),C=srt(o.cpts.map(p=>[p[0],p[1],p[2]])),I=s=>`\\(${s}\\)`,SEL=["min","max","saddle"];
+ return[
+ {q:`Із системи ${I("f'_x=0,\\ f'_y=0")} знайдіть <b>кількість</b> критичних точок функції ${I("f="+o.tex)}.`,rows:[{lab:"Кількість:",ans:[P.length]}],hint:`Частинні похідні: ${I("f'_x="+o.fxT)}, ${I("f'_y="+o.fyT)}. Кожне рівняння містить лише одну змінну — розв’яжіть їх окремо й перемножте кількості коренів.`,expl:`${I("f'_x=0")} і ${I("f'_y=0")} дають критичні точки: ${P.map(p=>I(pf(p))).join(", ")}. Всього ${P.length}.`},
+ {q:"Введіть координати критичних точок (порядок довільний; дроби як 1/3).",set:true,rows:P.map((p,i)=>({lab:`P${i+1}: x, y =`,ans:[p[0],p[1]]})),hint:"Розв’яжіть \\(f'_x=0\\) і \\(f'_y=0\\) та складіть усі комбінації коренів.",expl:`Точки: ${P.map(p=>I(pf(p))).join(", ")}.`},
+ {q:`Для кожної точки обчисліть ${I("f''_{xx}")} і ${I("\\Delta=f''_{xx}f''_{yy}-(f''_{xy})^2")} та оберіть тип. Матриця Гессе: ${I("H=\\begin{pmatrix}"+o.fxxT+"&"+o.fxyT+"\\\\"+o.fxyT+"&"+o.fyyT+"\\end{pmatrix}")}. Введіть її елементи в точці.`,rows:P.map((p,i)=>{const c=cls(o,p);return{lab:`${pf(p).replace(/\\,/g," ").replace(/\\frac\{(\d+)\}\{(\d+)\}/g,"$1/$2")}: \\(f''_{xx},\\ f''_{xy},\\ f''_{yy},\\ \\Delta\\) =`,ans:[c.a,c.b,c.c,c.D],sel:{o:SEL,a:c.t}}}),hint:"\\(\\Delta\\lt0\\) — сідло; \\(\\Delta\\gt0\\) і \\(f\'\'_{xx}\\gt0\\) — мінімум; \\(\\Delta\\gt0\\) і \\(f\'\'_{xx}\\lt0\\) — максимум. Підставте координати точки в другі похідні \\(f\'\'_{xx},f\'\'_{xy},f\'\'_{yy}\\).",expl:P.map(p=>{const c=cls(o,p);return`${I(pf(p))}: ${I(`f''_{xx}=${q(c.a)},\\ \\Delta=${q(c.D)}`)} → ${typeName[c.t]}.`}).join("<br>")},
+ {q:`Умовний екстремум при ${I(o.con.phiT+"=0")}. Складіть ${I("L=f+\\lambda\\varphi")}, виключіть ${I("\\lambda")} і розв’яжіть систему. Скільки точок умовного екстремуму?`,rows:[{lab:"Кількість:",ans:[C.length]}],hint:`${o.con.t==="c"?"Коло: підставте умову \\(f'_x\\varphi'_y=f'_y\\varphi'_x\\) — отримаєте добуток двох множників, кожен дає розв’язки на колі.":"Пряма: з \\(x+y=c\\) виразіть \\(y=c-x\\) і підставте — вийде квадратне рівняння відносно x."}`,expl:`Умовних екстремальних точок: ${C.length}.`},
+ {q:"Введіть координати точок умовного екстремуму (порядок довільний).",set:true,rows:C.map((p,i)=>({lab:`Q${i+1}: x, y =`,ans:[p[0],p[1]]})),hint:o.con.t==="c"?`Центр кола — (${o.con.cx};${o.con.cy}), радіус ${o.con.r}. Шукані точки лежать на колі, у них ∇f ∥ ∇φ.`:"Знайдіть x з рівняння \\(g'(x)=0\\), де \\(g(x)=f(x,c-x)\\); тоді \\(y=c-x\\).",expl:`Точки: ${C.map(p=>I(pf(p))).join(", ")}.`},
+ {q:"Для кожної точки умовного екстремуму знайдіть значення z=f(x;y) та оберіть тип.",rows:C.map((p,i)=>({lab:`Q${i+1} ${pf(p).replace(/\\,/g," ").replace(/\\frac\{(\d+)\}\{(\d+)\}/g,"$1/$2")}: z =`,ans:[o.f(p[0],p[1])],sel:{o:["min","max"],a:p[2]}})),hint:o.con.t==="c"?"Порівняйте значення f у чотирьох точках: більше — максимум, менше — мінімум (коло замкнене).":"Друга похідна \\(g''\\) для \\(g(x)=f(x,c-x)\\): додатна — мінімум, від’ємна — максимум.",expl:C.map(p=>`${I(pf(p))}: ${I("z="+q(o.f(p[0],p[1])))} → умовний ${p[2]==="max"?"максимум":"мінімум"}.`).join("<br>")}
+ ]}
+function trNew(){const R=rng(Math.floor(Math.random()*1e9));tr.o=R.p([famA,famB])(R);tr.steps=trSteps(tr.o);tr.i=0;tr.score=0;load(tr.o);setTask(tr.o);trShow()}
+function trVis(){VS.p=tr.i>=2;VS.q=tr.i>=5;applyVis()}
+function trShow(){const s=tr.steps[tr.i];tr.att=0;tr.passed=false;trVis();$("tsc").textContent=`Без помилок з першої спроби: ${tr.score}/${tr.steps.length}`;
+ if(!s){$("trb").innerHTML=`<p><b>Задачу завершено.</b> Результат: ${tr.score} з ${tr.steps.length} кроків пройдено з першої спроби.</p>`;return}
+ $("trb").innerHTML=`<div class="hd">Крок ${tr.i+1}/${tr.steps.length}</div><div>${s.q}</div><div id="trr">${s.rows.map(r=>`<div class="rw"><span>${r.lab.replace("Δ","Δ")}</span>${r.ans.map(()=>'<input type="text" autocomplete="off">').join("")}${r.sel?`<select><option value="">тип…</option>${r.sel.o.map(v=>`<option value="${v}">${v==="min"?"мінімум":v==="max"?"максимум":"сідло"}</option>`).join("")}</select>`:""}</div>`).join("")}</div>
+ <div class="bar"><button class="p" id="tchk">Перевірити</button><button id="thnt">Підказка</button><button id="tshw">Показати відповідь</button><button id="tnxt" disabled>Далі →</button></div><div id="fb"></div>`;
+ tex($("trb"));$("tchk").onclick=trCheck;$("thnt").onclick=()=>{$("fb").innerHTML=`<span class="mut">Підказка: ${s.hint}</span>`;tex($("fb"))};$("tshw").onclick=trReveal;$("tnxt").onclick=()=>{tr.i++;trShow()}}
+function trCheck(){const s=tr.steps[tr.i],rows=[...$("trr").children],ok=[];
+ const vals=rows.map(r=>({f:[...r.querySelectorAll("input")].map(i=>pnum(i.value)),s:(r.querySelector("select")||{}).value}));
+ if(s.set){const used=new Set();vals.forEach((v,k)=>{let m=-1;s.rows.forEach((a,j)=>{if(m<0&&!used.has(j)&&a.ans.every((x,t)=>Math.abs(x-v.f[t])<.011))m=j});if(m>=0)used.add(m);ok[k]=m>=0})}
+ else vals.forEach((v,k)=>{const a=s.rows[k];ok[k]=a.ans.every((x,t)=>Math.abs(x-v.f[t])<.011)&&(!a.sel||v.s===a.sel.a)});
+ rows.forEach((r,k)=>{r.classList.toggle("ok",ok[k]);r.classList.toggle("bad",!ok[k])});
+ if(ok.every(Boolean)){if(tr.att===0&&!tr.passed)tr.score++;tr.passed=true;$("fb").innerHTML=`<b style="color:var(--ok)">Вірно.</b><div class="mut">${s.expl}</div>`;tex($("fb"));$("tnxt").disabled=false;$("tnxt").textContent=tr.i===tr.steps.length-1?"Завершити":"Далі →";$("tsc").textContent=`Без помилок з першої спроби: ${tr.score}/${tr.steps.length}`}
+ else{tr.att++;$("fb").innerHTML=`<b style="color:var(--er)">Є помилки</b> (червоні поля). Спробуйте ще або натисніть «Підказка».`}}
+function trReveal(){const s=tr.steps[tr.i],rows=[...$("trr").children];
+ rows.forEach((r,k)=>{const a=s.rows[k];[...r.querySelectorAll("input")].forEach((i,t)=>i.value=fm(a.ans[t]));const se=r.querySelector("select");if(se&&a.sel)se.value=a.sel.a;r.classList.remove("bad");r.classList.add("ok")});
+ tr.passed=true;$("fb").innerHTML=`<div>${s.expl}</div>`;tex($("fb"));$("tnxt").disabled=false}
+$("tnew").onclick=trNew;
+ctrlInit();resize();$("seed").value=1;$("exsel").value=0;exLoad(0);
+</script></body></html>
